@@ -2,17 +2,20 @@ package cn.edu.whut.sept.zuul;
 
 import java.util.Set;
 import java.util.HashMap;
+import java.io.Serializable;
 
 /**
  * 表示游戏中的一个房间。
  * 每个房间有描述、若干出口和可存放的物品。
- * 出口通过方向（如 east、west）映射到相邻房间。
+ * 出口通过方向（如 east、west）映射到相邻房间。实现 Serializable 以支持存档。
  *
  * @author XLL-22
  * @version 1.0
  */
-public class Room
+public class Room implements Serializable
 {
+    private static final long serialVersionUID = 1L;
+
     private String description;
     private HashMap<String, Room> exits;
     private HashMap<String, Item> items;

@@ -14,15 +14,24 @@
 package cn.edu.whut.sept.zuul;
 
 import java.util.HashMap;
+import java.io.ObjectOutputStream;
+import java.io.ObjectInputStream;
+import java.io.FileOutputStream;
+import java.io.FileInputStream;
+import java.io.IOException;
 
 public class Game
 {
+    private static final String SAVE_FILE = "gamestate.ser";
+    private static final String[] TARGET_ITEMS = {"map", "book", "key"};
+
     private Parser parser;
     private Room currentRoom;
     private Room previousRoom;
     private Player player;
     private HashMap<String, GameCommand> commands;
     private boolean wantToQuit;
+    private boolean gameWon;
 
     /**
      * 创建游戏并初始化内部数据和解析器.
@@ -34,6 +43,7 @@ public class Game
         parser = new Parser();
         createCommands();
         wantToQuit = false;
+        gameWon = false;
     }
 
     /**
@@ -89,6 +99,9 @@ public class Game
         commands.put("take", new TakeCommand());
         commands.put("drop", new DropCommand());
         commands.put("back", new BackCommand());
+        commands.put("save", new SaveCommand());
+        commands.put("load", new LoadCommand());
+        commands.put("goal", new GoalCommand());
     }
 
     /**
@@ -235,10 +248,31 @@ public class Game
         if(player.addItem(item)) {
             currentRoom.removeItem(itemName);
             System.out.println("You took the " + itemName + ".");
+            checkWinCondition();
         }
         else {
             System.out.println("You cannot carry it. It is too heavy!");
         }
+    }
+
+    /**
+     * 检查是否满足通关条件：集齐所有目标物品。
+     */
+    private void checkWinCondition()
+    {
+        if(gameWon) {
+            return;
+        }
+        for(String target : TARGET_ITEMS) {
+            if(player.getItem(target) == null) {
+                return;
+            }
+        }
+        gameWon = true;
+        System.out.println();
+        System.out.println("*** CONGRATULATIONS! You collected all three treasures! ***");
+        System.out.println("*** You have completed your quest. Type 'quit' to exit. ***");
+        System.out.println();
     }
 
     /**
@@ -261,6 +295,60 @@ public class Game
 
         currentRoom.addItem(itemName, item);
         System.out.println("You dropped the " + itemName + ".");
+    }
+
+    /**
+     * 执行save指令，将当前游戏状态序列化保存到文件。
+     */
+    public void saveGame()
+    {
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(SAVE_FILE))) {
+            GameState state = new GameState(currentRoom, previousRoom, player, gameWon);
+            oos.writeObject(state);
+            System.out.println("Game saved to " + SAVE_FILE + ".");
+        }
+        catch (IOException e) {
+            System.out.println("Failed to save game: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 执行load指令，从文件反序列化恢复游戏状态。
+     */
+    public void loadGame()
+    {
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(SAVE_FILE))) {
+            GameState state = (GameState) ois.readObject();
+            currentRoom = state.getCurrentRoom();
+            previousRoom = state.getPreviousRoom();
+            player = state.getPlayer();
+            gameWon = state.isGameWon();
+            System.out.println("Game loaded from " + SAVE_FILE + ".");
+            System.out.println(currentRoom.getLongDescription());
+        }
+        catch (IOException | ClassNotFoundException e) {
+            System.out.println("No saved game found or failed to load: " + e.getMessage());
+        }
+    }
+
+    /**
+     * 执行goal指令，显示任务目标和当前进度。
+     */
+    public void showGoal()
+    {
+        System.out.println("Your quest: collect the three treasures (map, book, key).");
+        int count = 0;
+        for(String target : TARGET_ITEMS) {
+            boolean has = player.getItem(target) != null;
+            System.out.println("  " + target + ": " + (has ? "collected" : "not found"));
+            if(has) {
+                count++;
+            }
+        }
+        System.out.println("Progress: " + count + "/" + TARGET_ITEMS.length);
+        if(gameWon) {
+            System.out.println("Quest complete! You are a true explorer.");
+        }
     }
 
     /**

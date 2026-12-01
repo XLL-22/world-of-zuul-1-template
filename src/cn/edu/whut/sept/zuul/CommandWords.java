@@ -9,7 +9,7 @@ package cn.edu.whut.sept.zuul;
 public class CommandWords
 {
     private static final String[] validCommands = {
-            "go", "quit", "help", "look", "items", "take", "drop", "back"
+            "go", "quit", "help", "look", "items", "take", "drop", "back", "save", "load", "goal"
     };
 
     /**

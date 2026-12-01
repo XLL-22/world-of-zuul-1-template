@@ -1,14 +1,18 @@
 package cn.edu.whut.sept.zuul;
 
+import java.io.Serializable;
+
 /**
  * 表示一个物品，具有名称、描述和重量。
- * 物品可以放在房间中，也可以被玩家携带。
+ * 物品可以放在房间中，也可以被玩家携带。实现 Serializable 以支持存档。
  *
  * @author XLL-22
  * @version 1.0
  */
-public class Item
+public class Item implements Serializable
 {
+    private static final long serialVersionUID = 1L;
+
     private String name;
     private String description;
     private int weight;

@@ -1,16 +1,19 @@
 package cn.edu.whut.sept.zuul;
 
 import java.util.HashMap;
+import java.io.Serializable;
 
 /**
  * 表示游戏中的玩家，保存玩家姓名、所在房间和携带的物品。
- * 玩家携带物品有总重量上限，超过上限时不能拾取新物品。
+ * 玩家携带物品有总重量上限，超过上限时不能拾取新物品。实现 Serializable 以支持存档。
  *
  * @author XLL-22
  * @version 1.0
  */
-public class Player
+public class Player implements Serializable
 {
+    private static final long serialVersionUID = 1L;
+
     private String name;
     private Room currentRoom;
     private HashMap<String, Item> items;
