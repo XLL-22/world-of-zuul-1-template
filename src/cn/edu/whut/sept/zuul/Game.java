@@ -19,6 +19,7 @@ public class Game
 {
     private Parser parser;
     private Room currentRoom;
+    private Room previousRoom;
     private Player player;
     private HashMap<String, GameCommand> commands;
     private boolean wantToQuit;
@@ -87,6 +88,7 @@ public class Game
         commands.put("items", new ItemsCommand());
         commands.put("take", new TakeCommand());
         commands.put("drop", new DropCommand());
+        commands.put("back", new BackCommand());
     }
 
     /**
@@ -171,10 +173,26 @@ public class Game
             System.out.println("There is no door!");
         }
         else {
+            previousRoom = currentRoom;
             currentRoom = nextRoom;
             player.setCurrentRoom(currentRoom);
             System.out.println(currentRoom.getLongDescription());
         }
+    }
+
+    /**
+     * 执行back指令，退回上一个房间。
+     */
+    public void goBack()
+    {
+        if(previousRoom == null) {
+            System.out.println("You cannot go back. You are at the starting point.");
+            return;
+        }
+        currentRoom = previousRoom;
+        previousRoom = null;
+        player.setCurrentRoom(currentRoom);
+        System.out.println(currentRoom.getLongDescription());
     }
 
     /**
