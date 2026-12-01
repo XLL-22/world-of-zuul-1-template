@@ -34,7 +34,7 @@ public class Game
     }
 
     /**
-     * 创建所有房间对象并连接其出口用以构建迷宫.
+     * 创建所有房间对象并连接其出口用以构建迷宫，并往部分房间放置物品。
      */
     private void createRooms()
     {
@@ -61,6 +61,13 @@ public class Game
 
         office.setExit("west", lab);
 
+        // put items in rooms
+        outside.addItem("map", new Item("map", "a campus map", 1));
+        theater.addItem("book", new Item("book", "a textbook on software engineering", 3));
+        pub.addItem("beer", new Item("beer", "a cold beer", 2));
+        lab.addItem("computer", new Item("computer", "a laptop computer", 5));
+        office.addItem("key", new Item("key", "a key to the admin office", 1));
+
         currentRoom = outside;  // start game outside
     }
 
@@ -74,6 +81,7 @@ public class Game
         commands.put("help", new HelpCommand());
         commands.put("go", new GoCommand());
         commands.put("quit", new QuitCommand());
+        commands.put("look", new LookCommand());
     }
 
     /**
@@ -141,8 +149,7 @@ public class Game
     }
 
     /**
-     * 执行go指令，向房间的指定方向出口移动，如果该出口连接了另一个房间，则会进入该房间，
-     * 否则打印输出错误提示信息.
+     * 执行go指令，向房间的指定方向出口移动。
      * @param command 玩家输入的 go 命令
      */
     public void goRoom(Command command)
@@ -162,6 +169,14 @@ public class Game
             currentRoom = nextRoom;
             System.out.println(currentRoom.getLongDescription());
         }
+    }
+
+    /**
+     * 执行look指令，显示当前房间的完整描述（包括物品）。
+     */
+    public void look()
+    {
+        System.out.println(currentRoom.getLongDescription());
     }
 
     /**

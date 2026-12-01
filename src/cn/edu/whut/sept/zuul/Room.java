@@ -5,7 +5,8 @@ import java.util.HashMap;
 
 /**
  * 表示游戏中的一个房间。
- * 每个房间有描述和若干出口，出口通过方向（如 east、west）映射到相邻房间。
+ * 每个房间有描述、若干出口和可存放的物品。
+ * 出口通过方向（如 east、west）映射到相邻房间。
  *
  * @author XLL-22
  * @version 1.0
@@ -14,15 +15,17 @@ public class Room
 {
     private String description;
     private HashMap<String, Room> exits;
+    private HashMap<String, Item> items;
 
     /**
-     * 构造一个房间，初始化描述和空的出口表。
+     * 构造一个房间，初始化描述、空的出口表和空的物品表。
      * @param description 房间的文字描述
      */
     public Room(String description)
     {
         this.description = description;
         exits = new HashMap<>();
+        items = new HashMap<>();
     }
 
     /**
@@ -36,6 +39,36 @@ public class Room
     }
 
     /**
+     * 往房间里添加一个物品。
+     * @param name 物品的名称，用于查找
+     * @param item 物品对象
+     */
+    public void addItem(String name, Item item)
+    {
+        items.put(name, item);
+    }
+
+    /**
+     * 按名称查找房间里的物品。
+     * @param name 物品名称
+     * @return 物品对象，不存在返回 null
+     */
+    public Item getItem(String name)
+    {
+        return items.get(name);
+    }
+
+    /**
+     * 从房间里移除一个物品。
+     * @param name 物品名称
+     * @return 被移除的物品，不存在返回 null
+     */
+    public Item removeItem(String name)
+    {
+        return items.remove(name);
+    }
+
+    /**
      * 获取房间的简短描述。
      * @return 房间的描述文字
      */
@@ -45,12 +78,14 @@ public class Room
     }
 
     /**
-     * 获取房间的完整描述，包括房间本身和所有出口。
-     * @return 包含房间描述和出口列表的字符串
+     * 获取房间的完整描述，包括房间本身、出口和物品。
+     * @return 包含房间描述、出口列表和物品列表的字符串
      */
     public String getLongDescription()
     {
-        return "You are " + description + ".\n" + getExitString();
+        String result = "You are " + description + ".\n" + getExitString();
+        result += "\n" + getItemString();
+        return result;
     }
 
     /**
@@ -65,6 +100,22 @@ public class Room
             returnString += " " + exit;
         }
         return returnString;
+    }
+
+    /**
+     * 生成房间里所有物品的描述字符串。
+     * @return 房间物品列表的字符串
+     */
+    private String getItemString()
+    {
+        if(items.isEmpty()) {
+            return "You see nothing here.";
+        }
+        String result = "You see:";
+        for(String name : items.keySet()) {
+            result += "\n  " + items.get(name).getLongDescription();
+        }
+        return result;
     }
 
     /**
