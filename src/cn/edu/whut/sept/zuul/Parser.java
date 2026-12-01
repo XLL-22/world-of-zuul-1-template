@@ -2,17 +2,31 @@ package cn.edu.whut.sept.zuul;
 
 import java.util.Scanner;
 
+/**
+ * 命令解析器：读取用户输入，拆分为命令字和参数，并生成 Command 对象。
+ *
+ * @author XLL-22
+ * @version 1.0
+ */
 public class Parser
 {
     private CommandWords commands;
     private Scanner reader;
 
+    /**
+     * 构造解析器，初始化命令字集合和输入扫描器。
+     */
     public Parser()
     {
         commands = new CommandWords();
         reader = new Scanner(System.in);
     }
 
+    /**
+     * 读取一行输入并解析为命令。
+     * 若命令字合法，返回包含该命令字的 Command；否则返回未知命令。
+     * @return 解析后的 Command 对象
+     */
     public Command getCommand()
     {
         String inputLine;
@@ -25,7 +39,7 @@ public class Parser
 
         Scanner tokenizer = new Scanner(inputLine);
         if(tokenizer.hasNext()) {
-            word1 = tokenizer.next();   
+            word1 = tokenizer.next();
             if(tokenizer.hasNext()) {
                 word2 = tokenizer.next();
             }
@@ -39,6 +53,9 @@ public class Parser
         }
     }
 
+    /**
+     * 显示所有可用的命令字。
+     */
     public void showCommands()
     {
         commands.showAll();
