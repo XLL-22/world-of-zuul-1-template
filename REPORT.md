@@ -1,12 +1,12 @@
 # 软件工程实践一 报告
 
-## 一、样例工程代码结构分析
+## 一、样例工程的结构
 
-### 1.1 工程概述
+刚把工程 clone 下来的时候，里面就 6 个 Java 类，全在 `cn.edu.whut.sept.zuul` 包底下。跑起来是个文本冒险游戏，玩家在几个房间之间走，命令只有 go、quit、help 三个，挺简陋的。
 
-这个样例工程是一个基于 Java 的文本冒险游戏 World of Zuul。玩家在几个房间组成的地图上移动，用英文命令 go、help、quit 来控制游戏。程序一共 6 个 Java 类，都放在 `cn.edu.whut.sept.zuul` 包下面。
+先说清楚几个类的分工。Main 是入口，就干一件事，new 一个 Game 然后调 play()。Game 是主控，创建房间、连出口、读命令、执行命令都归它管。Parser 负责解析输入，读一行字拆成命令字和参数，拿命令字去 CommandWords 里核对，合法才生成 Command。Room 是房间，出口用 HashMap 存，方向字符串映射到相邻房间。Command 就是一条命令的封装，存命令字和第二个单词。
 
-### 1.2 UML 类图
+它们的关系大概是这样：
 
 ```mermaid
 classDiagram
@@ -19,65 +19,109 @@ classDiagram
         +Game()
         +play() void
         -createRooms() void
-        -printWelcome() void
         -processCommand(Command) boolean
-        -printHelp() void
         -goRoom(Command) void
-        -quit(Command) boolean
     }
     class Parser {
         -CommandWords commands
-        -Scanner reader
-        +Parser()
         +getCommand() Command
         +showCommands() void
     }
     class CommandWords {
         -String[] validCommands
-        +CommandWords()
         +isCommand(String) boolean
-        +showAll() boolean
+        +showAll() void
     }
     class Command {
         -String commandWord
         -String secondWord
-        +Command(String first, String second)
-        +getCommandWord() String
-        +getSecondWord() String
         +isUnknown() boolean
-        +hasSecondWord() boolean
     }
     class Room {
         -String description
         -HashMap~String, Room~ exits
-        +Room(String description)
-        +setExit(String direction, Room neighbor) void
-        +getShortDescription() String
+        +setExit(String, Room) void
         +getLongDescription() String
-        -getExitString() String
-        +getExit(String direction) Room
+        +getExit(String) Room
     }
-
-    Main --> Game : 创建并启动
-    Game --> Parser : 使用
-    Game --> Room : 管理当前房间
-    Parser --> CommandWords : 使用
-    Parser ..> Command : 创建
+    Main --> Game
+    Game --> Parser
+    Game --> Room
+    Parser --> CommandWords
+    Parser ..> Command
 ```
 
-### 1.3 各类的职责
+这里有个细节值得提一下。Room 已经用 HashMap 管出口了，不是教材里最早那种 northExit、eastExit 四个独立字段的写法。也就是说模板本身已经改过一轮，加新方向只要调 setExit 就行。这个设计我觉得没问题，后面就留着没动。
 
-- Main：程序入口。只做一件事，创建 Game 对象然后调用 play 方法。
-- Game：游戏主控。它创建所有房间并连成迷宫，持有当前房间和解析器，用主循环不断读命令、执行命令，直到玩家输入 quit。
-- Parser：命令解析器。从控制台读一行输入，拆出命令字和第二个单词，再拿命令字去 CommandWords 里核对，合法就生成 Command 对象返回。
-- CommandWords：保存所有合法命令字（目前只有 go、quit、help），提供查询和显示全部命令的功能。
-- Command：一条命令的封装，记录命令字和参数，提供判断方法让 Game 知道命令是否合法、有没有第二单词。
-- Room：房间。用 HashMap 存方向到相邻房间的映射，提供获取房间描述和出口信息的方法。
+## 二、加注释
 
-### 1.4 类之间的关系
+Game 类本来就有 Javadoc，类说明、作者版本、方法上的 @param @return 都挺全。README 里说"可参考 Game 类的标注样例"，意思就是照着这个补其他的。我给 Main、Room、Parser、Command、CommandWords 五个类都补了：类上面一段说明，方法上面写参数和返回值。后来新加的类也按这个格式写。
 
-整个程序的调用链很清晰：Main 启动 Game，Game 依赖 Parser 解析输入，Parser 依赖 CommandWords 核对命令字并创建 Command，Game 拿到 Command 后操作 Room。Game 和 Parser 是组合关系（Game 创建并持有 Parser），Parser 和 CommandWords 也是组合关系。Room 通过 HashMap 持有其他 Room 的引用，形成图状结构。
+只加注释，没碰逻辑。加完编译跑了一遍，help、go east、quit 都正常，才提交。
 
-### 1.5 代码结构上的一点观察
+## 三、processCommand 那个问题
 
-Room 类已经用 HashMap 管理出口，说明模板本身做过一轮重构——早期版本是用 northExit、eastExit 等独立字段，加新方向就得改代码。现在的设计加方向只要在 createRooms 里调用 setExit 就行，不用动 Room 类。这一点值得在后面改进时保留。
+README 专门点名了 processCommand。原来的写法是一串 if-else：
+
+```java
+if (commandWord.equals("help")) { printHelp(); }
+else if (commandWord.equals("go")) { goRoom(command); }
+else if (commandWord.equals("quit")) { wantToQuit = quit(command); }
+```
+
+现在只有三个命令还不觉得怎样，但后面我要加 look、back、items、take、drop、save、load、goal 八个，每加一个就得回来塞一个 else if，方法越写越长。而且加新功能得改老代码，这点很别扭。
+
+我改成命令模式。写了个 GameCommand 接口，里面一个 execute 方法，每个命令做一个类去实现它。Game 里放个 HashMap 做映射：
+
+```java
+commands.put("help", new HelpCommand());
+commands.put("go", new GoCommand());
+// ...
+```
+
+processCommand 就剩查表和调用：
+
+```java
+GameCommand cmd = commands.get(commandWord);
+if (cmd != null) {
+    cmd.execute(this, command);
+}
+```
+
+这样加新命令只要写个新类、注册一行。后面连着加八个命令的时候确实省事，没再动过 processCommand。原来的 printHelp、goRoom、quit 改成 public 了，不然命令类调不到。
+
+改完跑了一遍，输出和改之前一模一样。这个重构没改变程序行为，只是里面干净了。
+
+## 四、三项功能扩充
+
+**物品和 look。** 新建 Item 类，三个属性：名字、描述、重量。Room 里加了个 HashMap 存物品，加了 addItem、getItem、removeItem。getLongDescription 现在会把房间里的东西也列出来。look 命令就是再打一遍当前房间的完整描述。我在五个房间各放了一件东西，测试的时候好歹有点东西可看。
+
+**Player 和 items/take/drop。** Player 存姓名、当前房间、携带的物品、负重上限 20。捡东西前先算总重，超了就不让捡。items 把房间里的和身上的一起打出来，带重量。take 和 drop 就是两个方向搬东西。
+
+这批改的时候出过一次岔子。我把 Game 里的 currentRoom 字段误删了，但十几个地方还在用，编译直接报了 12 个"找不到符号"。一看错误信息就知道是字段少了，补回去就好了。也算个教训，改字段声明的时候得看清楚。
+
+**back。** 加了个 previousRoom，走之前把老房间存下来，back 就回去。回完清空，所以只能退一步，站在起点再退会提示已经在起点了。README 里还提到能连续回退的高级 back，我没做这个，感觉一步就够用了，时间想留给存档。
+
+## 五、自己加的两项
+
+课程说明写的是"包括但不限于"，README 也说可以自己设计功能，所以多加了两项。
+
+**存档读档。** 用 Java 的序列化做的。Item、Room、Player 都 implements Serializable，另建了个 GameState 把当前房间、上个房间、玩家、是否通关打包。save 写到 gamestate.ser，load 读回来。这个 .ser 文件加进 .gitignore 了，不会传上去。测的时候在起点捡了 map 存档，然后去教室捡了 book，load 一下，确实回到起点、身上只有 map，没出问题。
+
+**任务目标。** 给游戏加了个通关条件，集齐 map、book、key 三件就算赢。take 完检查一遍，齐了就打一段恭喜的话。goal 命令能看到每件的状态和进度。通关标志也存进档了，读档不会丢。试的时候按顺序把三件捡齐，提示正常弹出来，goal 显示 3/3。
+
+## 六、测试
+
+README 要求写单元测试。项目里没有 Maven 也没有 Gradle，我没去搭那套东西，直接下了个 junit-platform-console-standalone 的 jar，写个 run-tests.bat 一键编译运行，这样简单点。
+
+写了四个测试类，一共 11 个方法。Item 测属性和描述。Room 测出口、物品增删。Player 测捡东西、重量、超重、换房间。CommandWords 测合法和非法的命令字。跑下来 11 个全过。
+
+[run-tests.bat](run-tests.bat) 在根目录，双击就能跑。
+
+## 七、回头看
+
+做完整个流程，印象最深的其实不是加了哪些功能，是重构那一步带来的好处。当时花时间把 if-else 改成命令模式，后面每加一个命令都特别顺，写个类注册一行就完事。要是当时没改，后面八个命令塞进去，processCommand 会难看得没法看。
+
+测试也有用。改 Player 超重逻辑的时候，跑一遍测试就知道有没有把之前的东西弄坏，比手动一遍遍试游戏快多了。
+
+中间卡了两个地方，一个是前面说的误删字段，另一个是 push 的时候 Git 弹出登录框，输账号密码一直不认，后来查了才知道 GitHub 早就不用密码了，得生成 Personal Access Token 当密码用。生成 Token 那步还要再输一次账号密码验证，搞了会儿才弄明白。
