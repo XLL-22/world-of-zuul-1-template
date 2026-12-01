@@ -19,6 +19,7 @@ public class Game
 {
     private Parser parser;
     private Room currentRoom;
+    private Player player;
     private HashMap<String, GameCommand> commands;
     private boolean wantToQuit;
 
@@ -28,6 +29,7 @@ public class Game
     public Game()
     {
         createRooms();
+        player = new Player("Explorer", currentRoom);
         parser = new Parser();
         createCommands();
         wantToQuit = false;
@@ -82,6 +84,9 @@ public class Game
         commands.put("go", new GoCommand());
         commands.put("quit", new QuitCommand());
         commands.put("look", new LookCommand());
+        commands.put("items", new ItemsCommand());
+        commands.put("take", new TakeCommand());
+        commands.put("drop", new DropCommand());
     }
 
     /**
@@ -167,6 +172,7 @@ public class Game
         }
         else {
             currentRoom = nextRoom;
+            player.setCurrentRoom(currentRoom);
             System.out.println(currentRoom.getLongDescription());
         }
     }
@@ -177,6 +183,66 @@ public class Game
     public void look()
     {
         System.out.println(currentRoom.getLongDescription());
+    }
+
+    /**
+     * 执行items指令，显示房间内和玩家携带的物品及重量。
+     */
+    public void printItems()
+    {
+        System.out.println("Room items:");
+        System.out.println(currentRoom.getLongDescription());
+        System.out.println();
+        System.out.println(player.getItemsDescription());
+    }
+
+    /**
+     * 执行take指令，拾取当前房间内的物品。
+     * @param command 玩家输入的 take 命令
+     */
+    public void takeItem(Command command)
+    {
+        if(!command.hasSecondWord()) {
+            System.out.println("Take what?");
+            return;
+        }
+
+        String itemName = command.getSecondWord();
+        Item item = currentRoom.getItem(itemName);
+        if(item == null) {
+            System.out.println("There is no such item here.");
+            return;
+        }
+
+        if(player.addItem(item)) {
+            currentRoom.removeItem(itemName);
+            System.out.println("You took the " + itemName + ".");
+        }
+        else {
+            System.out.println("You cannot carry it. It is too heavy!");
+        }
+    }
+
+    /**
+     * 执行drop指令，丢弃玩家携带的物品到当前房间。
+     * @param command 玩家输入的 drop 命令
+     */
+    public void dropItem(Command command)
+    {
+        if(!command.hasSecondWord()) {
+            System.out.println("Drop what?");
+            return;
+        }
+
+        String itemName = command.getSecondWord();
+        Item item = player.removeItem(itemName);
+        if(item == null) {
+            System.out.println("You are not carrying that.");
+            return;
+        }
+
+        currentRoom.addItem(itemName, item);
+        System.out.println("You dropped the " + itemName + ".");
     }
 
     /**
