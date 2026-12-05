@@ -14,6 +14,7 @@
 package cn.edu.whut.sept.zuul;
 
 import java.util.HashMap;
+import java.util.ArrayList;
 import java.io.ObjectOutputStream;
 import java.io.ObjectInputStream;
 import java.io.FileOutputStream;
@@ -27,9 +28,11 @@ public class Game
 
     private Parser parser;
     private Room currentRoom;
+    private Room startRoom;
     private Room previousRoom;
     private Player player;
     private HashMap<String, GameCommand> commands;
+    private ArrayList<Event> events;
     private boolean wantToQuit;
     private boolean gameWon;
 
@@ -39,9 +42,11 @@ public class Game
     public Game()
     {
         createRooms();
+        startRoom = currentRoom;
         player = new Player("Explorer", currentRoom);
         parser = new Parser();
         createCommands();
+        createEvents();
         wantToQuit = false;
         gameWon = false;
     }
@@ -145,6 +150,17 @@ public class Game
     }
 
     /**
+     * 初始化随机事件列表。
+     */
+    private void createEvents()
+    {
+        events = new ArrayList<>();
+        events.add(new CatEvent());
+        events.add(new CoinEvent());
+        events.add(new TrapEvent());
+    }
+
+    /**
      *  游戏主控循环，直到用户输入退出命令后结束整个程序.
      */
     public void play()
@@ -233,7 +249,40 @@ public class Game
             currentRoom = nextRoom;
             player.setCurrentRoom(currentRoom);
             System.out.println(currentRoom.getLongDescription());
+            maybeTriggerEvent();
         }
+    }
+
+    /**
+     * 每次移动后有 20% 概率触发一个随机事件。
+     */
+    private void maybeTriggerEvent()
+    {
+        if(Math.random() < 0.2) {
+            Event event = events.get((int)(Math.random() * events.size()));
+            event.trigger(this);
+        }
+    }
+
+    /**
+     * 在当前房间放一枚金币，供 CoinEvent 调用。
+     */
+    public void dropRandomCoin()
+    {
+        currentRoom.addItem("coin", new Item("coin", "a shiny coin", 1));
+        System.out.println("Something glitters on the floor. A coin appeared!");
+    }
+
+    /**
+     * 把玩家传送回起点，供 TrapEvent 调用。
+     */
+    public void teleportToStart()
+    {
+        System.out.println("The floor gives way! You fall and land back at the entrance.");
+        currentRoom = startRoom;
+        previousRoom = null;
+        player.setCurrentRoom(currentRoom);
+        System.out.println(currentRoom.getLongDescription());
     }
 
     /**
