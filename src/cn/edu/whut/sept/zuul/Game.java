@@ -100,6 +100,7 @@ public class Game
         lab.setExit("down", basement);
 
         office.setExit("west", lab);
+        office.setLocked(true);
 
         basement.setExit("up", lab);
 
@@ -108,13 +109,13 @@ public class Game
         theater.addItem("book", new Item("book", "a textbook on software engineering", 3));
         pub.addItem("beer", new Item("beer", "a cold beer", 2));
         lab.addItem("computer", new Item("computer", "a laptop computer", 5));
-        office.addItem("key", new Item("key", "a key to the admin office", 1));
         library.addItem("novel", new Item("novel", "an interesting novel", 2));
         garden.addItem("flower", new Item("flower", "a fresh flower", 1));
         cafe.addItem("coffee", new Item("coffee", "a cup of hot coffee", 1));
         dorm.addItem("coin", new Item("coin", "a shiny coin", 1));
         gym.addItem("dumbbell", new Item("dumbbell", "a heavy dumbbell", 10));
         basement.addItem("cookie", new Item("cookie", "a magic cookie", 1));
+        basement.addItem("key", new Item("key", "a key to the admin office", 1));
 
         currentRoom = outside;  // start game outside
     }
@@ -219,6 +220,9 @@ public class Game
 
         if (nextRoom == null) {
             System.out.println("There is no door!");
+        }
+        else if (nextRoom.isLocked() && player.getItem("key") == null) {
+            System.out.println("The door is locked. You need a key to enter.");
         }
         else {
             previousRoom = currentRoom;

@@ -19,6 +19,7 @@ public class Room implements Serializable
     private String description;
     private HashMap<String, Room> exits;
     private HashMap<String, Item> items;
+    private boolean locked;
 
     /**
      * 构造一个房间，初始化描述、空的出口表和空的物品表。
@@ -29,6 +30,25 @@ public class Room implements Serializable
         this.description = description;
         exits = new HashMap<>();
         items = new HashMap<>();
+        this.locked = false;
+    }
+
+    /**
+     * 设置房间是否上锁。
+     * @param locked true 表示上锁
+     */
+    public void setLocked(boolean locked)
+    {
+        this.locked = locked;
+    }
+
+    /**
+     * 判断房间是否上锁。
+     * @return 上锁返回 true
+     */
+    public boolean isLocked()
+    {
+        return locked;
     }
 
     /**
