@@ -105,15 +105,18 @@ public class Game
         lab.setExit("down", basement);
 
         office.setExit("west", lab);
-        office.setLocked(true);
+        office.setRequiredItem("key");
+
+        library.setRequiredItem("map");
+        basement.setRequiredItem("book");
 
         basement.setExit("up", lab);
 
         // put items in rooms
         outside.addItem("map", new Item("map", "a campus map", 1));
-        theater.addItem("book", new Item("book", "a textbook on software engineering", 3));
         pub.addItem("beer", new Item("beer", "a cold beer", 2));
         lab.addItem("computer", new Item("computer", "a laptop computer", 5));
+        library.addItem("book", new Item("book", "a book reveals the secret of the basement", 3));
         library.addItem("novel", new Item("novel", "an interesting novel", 2));
         garden.addItem("flower", new Item("flower", "a fresh flower", 1));
         cafe.addItem("coffee", new Item("coffee", "a cup of hot coffee", 1));
@@ -123,7 +126,7 @@ public class Game
         basement.addItem("key", new Item("key", "a key to the admin office", 1));
 
         // put an NPC in the pub
-        pub.setNPC(new NPC("Bartender", "Psst... the office key is hidden in the dark basement. Watch your step down there."));
+        pub.setNPC(new NPC("Bartender", "Want to find the treasures? First grab the map outside, then it'll guide you into the library."));
 
         currentRoom = outside;  // start game outside
     }
@@ -245,8 +248,8 @@ public class Game
         if (nextRoom == null) {
             System.out.println("There is no door!");
         }
-        else if (nextRoom.isLocked() && player.getItem("key") == null) {
-            System.out.println("The door is locked. You need a key to enter.");
+        else if (nextRoom.getRequiredItem() != null && player.getItem(nextRoom.getRequiredItem()) == null) {
+            System.out.println("You need the " + nextRoom.getRequiredItem() + " to enter.");
         }
         else {
             previousRoom = currentRoom;
@@ -481,7 +484,7 @@ public class Game
      */
     public void showGoal()
     {
-        System.out.println("Your quest: collect the three treasures (map, book, key).");
+        System.out.println("Your quest: map -> library -> basement -> office");
         int count = 0;
         for(String target : TARGET_ITEMS) {
             boolean has = player.getItem(target) != null;
@@ -493,6 +496,18 @@ public class Game
         System.out.println("Progress: " + count + "/" + TARGET_ITEMS.length);
         if(gameWon) {
             System.out.println("Quest complete! You are a true explorer.");
+        }
+        else if(player.getItem("map") == null) {
+            System.out.println("Next: find the map outside the main entrance.");
+        }
+        else if(player.getItem("book") == null) {
+            System.out.println("Next: the map guides you into the library. Find the book there.");
+        }
+        else if(player.getItem("key") == null) {
+            System.out.println("Next: the book reveals the basement entrance. Find the key down there.");
+        }
+        else {
+            System.out.println("Next: go to the admin office with the key.");
         }
     }
 

@@ -19,7 +19,7 @@ public class Room implements Serializable
     private String description;
     private HashMap<String, Room> exits;
     private HashMap<String, Item> items;
-    private boolean locked;
+    private String requiredItem;
     private NPC npc;
 
     /**
@@ -31,25 +31,25 @@ public class Room implements Serializable
         this.description = description;
         exits = new HashMap<>();
         items = new HashMap<>();
-        this.locked = false;
+        this.requiredItem = null;
     }
 
     /**
-     * 设置房间是否上锁。
-     * @param locked true 表示上锁
+     * 设置进入房间所需的物品。
+     * @param itemName 物品名称，null 表示不需要
      */
-    public void setLocked(boolean locked)
+    public void setRequiredItem(String itemName)
     {
-        this.locked = locked;
+        this.requiredItem = itemName;
     }
 
     /**
-     * 判断房间是否上锁。
-     * @return 上锁返回 true
+     * 获取进入房间所需的物品。
+     * @return 物品名称，不需要则为 null
      */
-    public boolean isLocked()
+    public String getRequiredItem()
     {
-        return locked;
+        return requiredItem;
     }
 
     /**
