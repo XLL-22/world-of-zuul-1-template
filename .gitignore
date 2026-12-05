@@ -2,8 +2,13 @@
 /out/*
 /test-out/*
 /.idea/*
+/coverage-report/*
 
 # 忽略以下文件
 *.iml
 .DS_Store
 *.ser
+*.exec
+*.log
+coverage.csv
+jacoco-0.8.11.zip

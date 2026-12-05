@@ -15,6 +15,9 @@ package cn.edu.whut.sept.zuul;
 
 import java.util.HashMap;
 import java.util.ArrayList;
+import java.util.logging.Logger;
+import java.util.logging.LogManager;
+import java.io.FileInputStream;
 import java.io.ObjectOutputStream;
 import java.io.ObjectInputStream;
 import java.io.FileOutputStream;
@@ -23,6 +26,17 @@ import java.io.IOException;
 
 public class Game
 {
+    private static final Logger LOGGER = Logger.getLogger(Game.class.getName());
+
+    static {
+        try (FileInputStream config = new FileInputStream("logging.properties")) {
+            LogManager.getLogManager().readConfiguration(config);
+        }
+        catch (Exception e) {
+            System.err.println("Warning: could not load logging.properties");
+        }
+    }
+
     private static final String SAVE_FILE = "gamestate.ser";
     private static final String[] TARGET_ITEMS = {"map", "book", "key"};
 
@@ -62,7 +76,14 @@ public class Game
      */
     private void createRooms()
     {
-        currentRoom = GameConfigLoader.load();
+        try {
+            currentRoom = GameConfigLoader.load();
+            LOGGER.info("Game world loaded from gameconfig.properties.");
+        }
+        catch (RuntimeException e) {
+            LOGGER.severe("Failed to load game config: " + e.getMessage());
+            throw e;
+        }
     }
 
     /**
@@ -305,6 +326,7 @@ public class Game
         }
         gameWon = true;
         score += 500;
+        LOGGER.info("Quest completed! Final score=" + score + ", steps=" + steps);
         System.out.println();
         System.out.println("*** CONGRATULATIONS! You collected all three treasures! ***");
         System.out.println("*** You have completed your quest. Type 'quit' to exit. ***");
@@ -391,9 +413,12 @@ public class Game
         try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(SAVE_FILE))) {
             GameState state = new GameState(currentRoom, previousRoom, player, gameWon, score, steps);
             oos.writeObject(state);
+            LOGGER.info("Game saved. Room=" + currentRoom.getShortDescription()
+                        + ", score=" + score + ", steps=" + steps);
             System.out.println("Game saved to " + SAVE_FILE + ".");
         }
         catch (IOException e) {
+            LOGGER.warning("Failed to save game: " + e.getMessage());
             System.out.println("Failed to save game: " + e.getMessage());
         }
     }
@@ -411,10 +436,13 @@ public class Game
             gameWon = state.isGameWon();
             score = state.getScore();
             steps = state.getSteps();
+            LOGGER.info("Game loaded. Room=" + currentRoom.getShortDescription()
+                        + ", score=" + score + ", steps=" + steps);
             System.out.println("Game loaded from " + SAVE_FILE + ".");
             System.out.println(currentRoom.getLongDescription());
         }
         catch (IOException | ClassNotFoundException e) {
+            LOGGER.warning("Failed to load game: " + e.getMessage());
             System.out.println("No saved game found or failed to load: " + e.getMessage());
         }
     }

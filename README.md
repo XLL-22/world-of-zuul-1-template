@@ -118,7 +118,9 @@ java -cp out cn.edu.whut.sept.zuul.Main
 .\run-tests.bat
 ```
 
-脚本会编译主代码和测试代码，然后跑 JUnit 5 的全部测试。测试用的是 `lib` 目录下的 standalone jar，不需要额外安装。
+脚本会编译主代码和测试代码，跑 JUnit 5 的全部测试，然后用 JaCoCo 生成覆盖率报告。测试用的是 `lib` 目录下的 standalone jar，不需要 Maven/Gradle。
+
+测试运行结果：17 个测试全部通过。JaCoCo 覆盖率约 67% 的行（核心类 Item、Room、Player、ConfigLoader 覆盖较全，Game 类里一些交互方法和存档方法未单独测试）。详细的 HTML 报告在 `coverage-report/index.html`（本地生成，不提交到仓库）。
 
 ### 项目结构
 
@@ -130,5 +132,11 @@ out/                         编译输出（gitignore 忽略）
 test-out/                    测试编译输出（gitignore 忽略）
 REPORT.md                    实践报告
 IDEA.md                      后续改进清单
+gameconfig.properties        游戏世界配置（房间/出口/物品/NPC）
+logging.properties           日志配置
 ```
+
+### 日志
+
+关键事件（配置加载、存档读档、通关、错误）会通过 `java.util.logging` 记录到 `game.log` 文件，不影响游戏的控制台输出。日志格式在 `logging.properties` 里配置。
 

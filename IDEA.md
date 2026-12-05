@@ -20,8 +20,8 @@
 
 - [x] README 补运行说明：怎么编译、怎么跑测试、命令列表、地图结构。现在 README 只有任务要求，没告诉别人怎么玩
 - [x] Game 类单元测试：目前测的是 Item/Room/Player/CommandWords，Game 没测。可以测 processCommand 的命令分派、通关判断
-- [ ] 代码覆盖率：用 JaCoCo 跑一份覆盖率报告，看看哪些分支没测到
-- [ ] 日志系统：把 System.out 换成 java.util.logging，分 INFO/WARNING/ERROR 级别，输出到文件
+- [x] 代码覆盖率：用 JaCoCo 跑一份覆盖率报告，看看哪些分支没测到
+- [x] 日志系统：把 System.out 换成 java.util.logging，分 INFO/WARNING/ERROR 级别，输出到文件
 - [x] 配置文件：房间、物品、出口不再写死在 createRooms 里，改成读 JSON 或 properties 文件。这样加内容不用改代码，是个架构上的提升
 
 ## 大件（放最后，看时间）
