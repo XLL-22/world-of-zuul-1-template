@@ -17,6 +17,8 @@ public class GameState implements Serializable
     private Room previousRoom;
     private Player player;
     private boolean gameWon;
+    private int score;
+    private int steps;
 
     /**
      * 构造一个游戏状态快照。
@@ -24,13 +26,17 @@ public class GameState implements Serializable
      * @param previousRoom 上一个房间
      * @param player 玩家对象
      * @param gameWon 是否已通关
+     * @param score 当前分数
+     * @param steps 已走步数
      */
-    public GameState(Room currentRoom, Room previousRoom, Player player, boolean gameWon)
+    public GameState(Room currentRoom, Room previousRoom, Player player, boolean gameWon, int score, int steps)
     {
         this.currentRoom = currentRoom;
         this.previousRoom = previousRoom;
         this.player = player;
         this.gameWon = gameWon;
+        this.score = score;
+        this.steps = steps;
     }
 
     /**
@@ -67,5 +73,23 @@ public class GameState implements Serializable
     public boolean isGameWon()
     {
         return gameWon;
+    }
+
+    /**
+     * 获取存档中的分数。
+     * @return 分数
+     */
+    public int getScore()
+    {
+        return score;
+    }
+
+    /**
+     * 获取存档中的步数。
+     * @return 步数
+     */
+    public int getSteps()
+    {
+        return steps;
     }
 }

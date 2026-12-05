@@ -35,6 +35,8 @@ public class Game
     private ArrayList<Event> events;
     private boolean wantToQuit;
     private boolean gameWon;
+    private int score;
+    private int steps;
 
     /**
      * 创建游戏并初始化内部数据和解析器.
@@ -49,6 +51,8 @@ public class Game
         createEvents();
         wantToQuit = false;
         gameWon = false;
+        score = 0;
+        steps = 0;
     }
 
     /**
@@ -255,6 +259,7 @@ public class Game
             previousRoom = currentRoom;
             currentRoom = nextRoom;
             player.setCurrentRoom(currentRoom);
+            steps++;
             System.out.println(currentRoom.getLongDescription());
             maybeTriggerEvent();
         }
@@ -346,7 +351,8 @@ public class Game
 
         if(player.addItem(item)) {
             currentRoom.removeItem(itemName);
-            System.out.println("You took the " + itemName + ".");
+            score += item.getWeight() * 10;
+            System.out.println("You took the " + itemName + ". (+" + (item.getWeight() * 10) + " points)");
             checkWinCondition();
         }
         else {
@@ -368,9 +374,11 @@ public class Game
             }
         }
         gameWon = true;
+        score += 500;
         System.out.println();
         System.out.println("*** CONGRATULATIONS! You collected all three treasures! ***");
         System.out.println("*** You have completed your quest. Type 'quit' to exit. ***");
+        System.out.println("*** Final score: " + score + " points in " + steps + " steps. ***");
         System.out.println();
     }
 
@@ -451,7 +459,7 @@ public class Game
     public void saveGame()
     {
         try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(SAVE_FILE))) {
-            GameState state = new GameState(currentRoom, previousRoom, player, gameWon);
+            GameState state = new GameState(currentRoom, previousRoom, player, gameWon, score, steps);
             oos.writeObject(state);
             System.out.println("Game saved to " + SAVE_FILE + ".");
         }
@@ -471,6 +479,8 @@ public class Game
             previousRoom = state.getPreviousRoom();
             player = state.getPlayer();
             gameWon = state.isGameWon();
+            score = state.getScore();
+            steps = state.getSteps();
             System.out.println("Game loaded from " + SAVE_FILE + ".");
             System.out.println(currentRoom.getLongDescription());
         }
@@ -494,6 +504,7 @@ public class Game
             }
         }
         System.out.println("Progress: " + count + "/" + TARGET_ITEMS.length);
+        System.out.println("Score: " + score + " points, " + steps + " steps.");
         if(gameWon) {
             System.out.println("Quest complete! You are a true explorer.");
         }
