@@ -61,3 +61,74 @@
 1. 以UML图表示的样例工程软件结构；
 2. 在所有源代码文件中完成源代码标注和扩充，并通过git提交到代码库；；
 3. 每位同学在项目根目录下创建一个名称为REPORT.md的文件（与README.md文件同级），以markdown语法格式编写本实训任务的报告，主要包含样例工程的代码结构分析（可以用UML类图及文字进行说明），以及自己改进的功能实现说明；
+
+---
+
+## 运行说明
+
+### 环境要求
+
+JDK 11 或更高版本（本项目用 JDK 19 开发和测试）。不需要 Maven 或 Gradle。
+
+### 编译和运行
+
+在项目根目录下执行：
+
+```bash
+javac -encoding UTF-8 -d out src\cn\edu\whut\sept\zuul\*.java
+java -cp out cn.edu.whut.sept.zuul.Main
+```
+
+`-encoding UTF-8` 是因为源码里有中文注释，`-d out` 把编译结果放到 `out` 目录，不污染源码。
+
+### 命令列表
+
+游戏启动后输入命令，可用命令如下：
+
+| 命令 | 说明 |
+|---|---|
+| `help` | 显示命令列表 |
+| `go <方向>` | 移动到相邻房间，方向有 north/south/east/west/up/down |
+| `look` | 查看当前房间详情和物品 |
+| `items` | 查看房间内和身上携带的物品及重量 |
+| `take <物品>` | 拾取房间内的物品 |
+| `drop <物品>` | 丢弃身上的物品到当前房间 |
+| `eat [cookie]` | 吃掉 magic cookie，提升负重上限 |
+| `back` | 回到上一个房间 |
+| `whereami` | 显示当前位置 |
+| `goal` | 查看任务目标和进度 |
+| `save` / `load` | 存档 / 读档（保存在 gamestate.ser） |
+| `dance` / `sing` | 彩蛋命令 |
+| `quit` | 退出游戏 |
+
+### 任务目标
+
+按任务链顺序推进：
+
+1. 在起点捡 `map`
+2. 凭 map 进入图书馆，拿 `book`
+3. 凭 book 进入地下室，拿 `key`
+4. 凭 key 进入办公室，集齐三件宝物通关
+
+酒吧里的酒保会给出提示，可以对他输入 `talk`。
+
+### 运行测试
+
+```bash
+.\run-tests.bat
+```
+
+脚本会编译主代码和测试代码，然后跑 JUnit 5 的全部测试。测试用的是 `lib` 目录下的 standalone jar，不需要额外安装。
+
+### 项目结构
+
+```
+src/cn/edu/whut/sept/zuul/   主代码（Game、Room、Player、Item、各命令类等）
+test/cn/edu/whut/sept/zuul/  单元测试
+lib/                         JUnit 运行库
+out/                         编译输出（gitignore 忽略）
+test-out/                    测试编译输出（gitignore 忽略）
+REPORT.md                    实践报告
+IDEA.md                      后续改进清单
+```
+

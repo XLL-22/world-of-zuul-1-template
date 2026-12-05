@@ -37,6 +37,7 @@ public class Game
     private boolean gameWon;
     private int score;
     private int steps;
+    private boolean eventsEnabled;
 
     /**
      * 创建游戏并初始化内部数据和解析器.
@@ -53,6 +54,7 @@ public class Game
         gameWon = false;
         score = 0;
         steps = 0;
+        eventsEnabled = true;
     }
 
     /**
@@ -270,7 +272,7 @@ public class Game
      */
     private void maybeTriggerEvent()
     {
-        if(Math.random() < 0.2) {
+        if(eventsEnabled && Math.random() < 0.2) {
             Event event = events.get((int)(Math.random() * events.size()));
             event.trigger(this);
         }
@@ -534,5 +536,49 @@ public class Game
         else {
             wantToQuit = true;
         }
+    }
+
+    /**
+     * 获取当前房间，供单元测试使用。
+     * @return 当前房间
+     */
+    public Room getCurrentRoom()
+    {
+        return currentRoom;
+    }
+
+    /**
+     * 获取玩家对象，供单元测试使用。
+     * @return 玩家对象
+     */
+    public Player getPlayer()
+    {
+        return player;
+    }
+
+    /**
+     * 获取当前分数，供单元测试使用。
+     * @return 分数
+     */
+    public int getScore()
+    {
+        return score;
+    }
+
+    /**
+     * 获取已走步数，供单元测试使用。
+     * @return 步数
+     */
+    public int getSteps()
+    {
+        return steps;
+    }
+
+    /**
+     * 关闭随机事件，供单元测试使用，避免测试结果受随机性影响。
+     */
+    public void disableEvents()
+    {
+        eventsEnabled = false;
     }
 }
