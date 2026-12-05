@@ -58,83 +58,11 @@ public class Game
     }
 
     /**
-     * 创建所有房间对象并连接其出口用以构建迷宫，并往部分房间放置物品。
+     * 从配置文件加载房间、出口、物品和 NPC，构建游戏世界。
      */
     private void createRooms()
     {
-        Room outside, theater, pub, lab, office;
-        Room library, garden, cafe, dorm, gym, basement;
-
-        // create the rooms
-        outside = new Room("outside the main entrance of the university");
-        theater = new Room("in a lecture theater");
-        pub = new Room("in the campus pub");
-        lab = new Room("in a computing lab");
-        office = new Room("in the computing admin office");
-        library = new Room("in the university library");
-        garden = new Room("in the campus garden");
-        cafe = new Room("in the campus cafe");
-        dorm = new Room("in a student dormitory");
-        gym = new Room("in the university gym");
-        basement = new Room("in the dark basement of the lab building");
-
-        // initialise room exits
-        outside.setExit("east", theater);
-        outside.setExit("south", lab);
-        outside.setExit("west", pub);
-        outside.setExit("north", garden);
-
-        theater.setExit("west", outside);
-        theater.setExit("north", library);
-
-        library.setExit("south", theater);
-        library.setExit("east", garden);
-
-        garden.setExit("west", library);
-        garden.setExit("south", outside);
-        garden.setExit("east", cafe);
-
-        cafe.setExit("west", garden);
-        cafe.setExit("south", dorm);
-
-        dorm.setExit("north", cafe);
-        dorm.setExit("west", pub);
-        dorm.setExit("south", gym);
-
-        pub.setExit("east", outside);
-        pub.setExit("north", dorm);
-
-        gym.setExit("north", dorm);
-
-        lab.setExit("north", outside);
-        lab.setExit("east", office);
-        lab.setExit("down", basement);
-
-        office.setExit("west", lab);
-        office.setRequiredItem("key");
-
-        library.setRequiredItem("map");
-        basement.setRequiredItem("book");
-
-        basement.setExit("up", lab);
-
-        // put items in rooms
-        outside.addItem("map", new Item("map", "a campus map", 1));
-        pub.addItem("beer", new Item("beer", "a cold beer", 2));
-        lab.addItem("computer", new Item("computer", "a laptop computer", 5));
-        library.addItem("book", new Item("book", "a book reveals the secret of the basement", 3));
-        library.addItem("novel", new Item("novel", "an interesting novel", 2));
-        garden.addItem("flower", new Item("flower", "a fresh flower", 1));
-        cafe.addItem("coffee", new Item("coffee", "a cup of hot coffee", 1));
-        dorm.addItem("coin", new Item("coin", "a shiny coin", 1));
-        gym.addItem("dumbbell", new Item("dumbbell", "a heavy dumbbell", 10));
-        basement.addItem("cookie", new Item("cookie", "a magic cookie", 1));
-        basement.addItem("key", new Item("key", "a key to the admin office", 1));
-
-        // put an NPC in the pub
-        pub.setNPC(new NPC("Bartender", "Want to find the treasures? First grab the map outside, then it'll guide you into the library."));
-
-        currentRoom = outside;  // start game outside
+        currentRoom = GameConfigLoader.load();
     }
 
     /**
