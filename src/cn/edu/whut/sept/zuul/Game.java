@@ -139,6 +139,9 @@ public class Game
         commands.put("load", new LoadCommand());
         commands.put("goal", new GoalCommand());
         commands.put("eat", new EatCommand());
+        commands.put("dance", new DanceCommand());
+        commands.put("sing", new SingCommand());
+        commands.put("whereami", new WhereamiCommand());
     }
 
     /**
@@ -353,6 +356,24 @@ public class Game
         player.setMaxWeight(player.getMaxWeight() + 10);
         System.out.println("You ate the " + itemName + ". Your carrying capacity increased!");
         System.out.println("Max weight is now " + player.getMaxWeight() + ".");
+    }
+
+    /**
+     * 执行dance指令，打印一段跳舞的 ASCII 图案。
+     */
+    public void dance()
+    {
+        System.out.println("  \\o/   ~ dance ~");
+        System.out.println("   |");
+        System.out.println("  / \\");
+    }
+
+    /**
+     * 执行whereami指令，显示当前所在房间。
+     */
+    public void whereAmI()
+    {
+        System.out.println("You are " + currentRoom.getShortDescription() + ".");
     }
 
     /**
