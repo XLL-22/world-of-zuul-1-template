@@ -52,6 +52,7 @@ public class Game
     private void createRooms()
     {
         Room outside, theater, pub, lab, office;
+        Room library, garden, cafe, dorm, gym, basement;
 
         // create the rooms
         outside = new Room("outside the main entrance of the university");
@@ -59,20 +60,48 @@ public class Game
         pub = new Room("in the campus pub");
         lab = new Room("in a computing lab");
         office = new Room("in the computing admin office");
+        library = new Room("in the university library");
+        garden = new Room("in the campus garden");
+        cafe = new Room("in the campus cafe");
+        dorm = new Room("in a student dormitory");
+        gym = new Room("in the university gym");
+        basement = new Room("in the dark basement of the lab building");
 
         // initialise room exits
         outside.setExit("east", theater);
         outside.setExit("south", lab);
         outside.setExit("west", pub);
+        outside.setExit("north", garden);
 
         theater.setExit("west", outside);
+        theater.setExit("north", library);
+
+        library.setExit("south", theater);
+        library.setExit("east", garden);
+
+        garden.setExit("west", library);
+        garden.setExit("south", outside);
+        garden.setExit("east", cafe);
+
+        cafe.setExit("west", garden);
+        cafe.setExit("south", dorm);
+
+        dorm.setExit("north", cafe);
+        dorm.setExit("west", pub);
+        dorm.setExit("south", gym);
 
         pub.setExit("east", outside);
+        pub.setExit("north", dorm);
+
+        gym.setExit("north", dorm);
 
         lab.setExit("north", outside);
         lab.setExit("east", office);
+        lab.setExit("down", basement);
 
         office.setExit("west", lab);
+
+        basement.setExit("up", lab);
 
         // put items in rooms
         outside.addItem("map", new Item("map", "a campus map", 1));
@@ -80,6 +109,12 @@ public class Game
         pub.addItem("beer", new Item("beer", "a cold beer", 2));
         lab.addItem("computer", new Item("computer", "a laptop computer", 5));
         office.addItem("key", new Item("key", "a key to the admin office", 1));
+        library.addItem("novel", new Item("novel", "an interesting novel", 2));
+        garden.addItem("flower", new Item("flower", "a fresh flower", 1));
+        cafe.addItem("coffee", new Item("coffee", "a cup of hot coffee", 1));
+        dorm.addItem("coin", new Item("coin", "a shiny coin", 1));
+        gym.addItem("dumbbell", new Item("dumbbell", "a heavy dumbbell", 10));
+        basement.addItem("cookie", new Item("cookie", "a magic cookie", 1));
 
         currentRoom = outside;  // start game outside
     }
