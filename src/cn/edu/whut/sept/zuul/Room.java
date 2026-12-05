@@ -20,6 +20,7 @@ public class Room implements Serializable
     private HashMap<String, Room> exits;
     private HashMap<String, Item> items;
     private boolean locked;
+    private NPC npc;
 
     /**
      * 构造一个房间，初始化描述、空的出口表和空的物品表。
@@ -49,6 +50,24 @@ public class Room implements Serializable
     public boolean isLocked()
     {
         return locked;
+    }
+
+    /**
+     * 设置房间里的 NPC。
+     * @param npc NPC 对象
+     */
+    public void setNPC(NPC npc)
+    {
+        this.npc = npc;
+    }
+
+    /**
+     * 获取房间里的 NPC。
+     * @return NPC 对象，没有则返回 null
+     */
+    public NPC getNPC()
+    {
+        return npc;
     }
 
     /**

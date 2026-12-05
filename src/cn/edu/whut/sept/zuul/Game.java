@@ -122,6 +122,9 @@ public class Game
         basement.addItem("cookie", new Item("cookie", "a magic cookie", 1));
         basement.addItem("key", new Item("key", "a key to the admin office", 1));
 
+        // put an NPC in the pub
+        pub.setNPC(new NPC("Bartender", "Psst... the office key is hidden in the dark basement. Watch your step down there."));
+
         currentRoom = outside;  // start game outside
     }
 
@@ -147,6 +150,7 @@ public class Game
         commands.put("dance", new DanceCommand());
         commands.put("sing", new SingCommand());
         commands.put("whereami", new WhereamiCommand());
+        commands.put("talk", new TalkCommand());
     }
 
     /**
@@ -423,6 +427,19 @@ public class Game
     public void whereAmI()
     {
         System.out.println("You are " + currentRoom.getShortDescription() + ".");
+    }
+
+    /**
+     * 执行talk指令，和当前房间的 NPC 对话。
+     */
+    public void talk()
+    {
+        NPC npc = currentRoom.getNPC();
+        if(npc == null) {
+            System.out.println("There is nobody here to talk to.");
+            return;
+        }
+        System.out.println(npc.getName() + ": \"" + npc.getMessage() + "\"");
     }
 
     /**
