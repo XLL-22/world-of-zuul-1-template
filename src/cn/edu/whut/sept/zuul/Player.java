@@ -116,6 +116,15 @@ public class Player implements Serializable
     }
 
     /**
+     * 设置负重上限，吃 magic cookie 后调用。
+     * @param maxWeight 新的负重上限
+     */
+    public void setMaxWeight(int maxWeight)
+    {
+        this.maxWeight = maxWeight;
+    }
+
+    /**
      * 生成玩家携带物品的描述文字。
      * @return 包含物品列表和总重量的字符串
      */

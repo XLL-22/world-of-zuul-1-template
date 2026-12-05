@@ -138,6 +138,7 @@ public class Game
         commands.put("save", new SaveCommand());
         commands.put("load", new LoadCommand());
         commands.put("goal", new GoalCommand());
+        commands.put("eat", new EatCommand());
     }
 
     /**
@@ -334,6 +335,24 @@ public class Game
 
         currentRoom.addItem(itemName, item);
         System.out.println("You dropped the " + itemName + ".");
+    }
+
+    /**
+     * 执行eat指令，吃掉携带的 magic cookie 提升负重上限。
+     * @param command 玩家输入的 eat 命令
+     */
+    public void eatCookie(Command command)
+    {
+        String itemName = command.hasSecondWord() ? command.getSecondWord() : "cookie";
+        Item cookie = player.getItem(itemName);
+        if(cookie == null) {
+            System.out.println("You are not carrying a " + itemName + ".");
+            return;
+        }
+        player.removeItem(itemName);
+        player.setMaxWeight(player.getMaxWeight() + 10);
+        System.out.println("You ate the " + itemName + ". Your carrying capacity increased!");
+        System.out.println("Max weight is now " + player.getMaxWeight() + ".");
     }
 
     /**
