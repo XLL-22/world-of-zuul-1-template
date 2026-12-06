@@ -38,4 +38,19 @@ public class RoomTest
         Room room = new Room("empty room");
         assertTrue(room.getLongDescription().contains("nothing"));
     }
+
+    @Test
+    public void testMonsterInRoom()
+    {
+        Room room = new Room("garden");
+        Monster monster = new Monster("GuardDog", 8, 4, 80);
+        room.setMonster(monster);
+
+        assertSame(monster, room.getMonster());
+        assertTrue(room.getLongDescription().contains("GuardDog"));
+
+        room.removeMonster();
+        assertNull(room.getMonster());
+        assertFalse(room.getLongDescription().contains("GuardDog"));
+    }
 }

@@ -21,6 +21,7 @@ public class Room implements Serializable
     private HashMap<String, Item> items;
     private String requiredItem;
     private NPC npc;
+    private Monster monster;
 
     /**
      * 构造一个房间，初始化描述、空的出口表和空的物品表。
@@ -68,6 +69,32 @@ public class Room implements Serializable
     public NPC getNPC()
     {
         return npc;
+    }
+
+    /**
+     * 设置房间里的怪物。
+     * @param monster 怪物对象，null 表示没有怪物
+     */
+    public void setMonster(Monster monster)
+    {
+        this.monster = monster;
+    }
+
+    /**
+     * 获取房间里的怪物。
+     * @return 怪物对象，没有则返回 null
+     */
+    public Monster getMonster()
+    {
+        return monster;
+    }
+
+    /**
+     * 清空房间里的怪物，击败怪物后调用。
+     */
+    public void removeMonster()
+    {
+        monster = null;
     }
 
     /**
@@ -127,6 +154,9 @@ public class Room implements Serializable
     {
         String result = "You are " + description + ".\n" + getExitString();
         result += "\n" + getItemString();
+        if(monster != null && monster.isAlive()) {
+            result += "\n" + monster.getLongDescription();
+        }
         return result;
     }
 

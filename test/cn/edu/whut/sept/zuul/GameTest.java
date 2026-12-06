@@ -135,4 +135,60 @@ public class GameTest
         game.saveGame(new Command("save", "9"));
         assertFalse(new File("gamestate9.ser").exists());
     }
+
+    @Test
+    public void testFightDefeatsMonsterAndAddsScore()
+    {
+        Game game = newGame();
+        game.goRoom(new Command("go", "north"));
+        Room garden = game.getCurrentRoom();
+
+        assertNotNull(garden.getMonster());
+        assertEquals(0, game.getScore());
+
+        game.fight();
+        assertTrue(garden.getMonster().isAlive());
+        assertEquals(16, game.getPlayer().getHealth());
+
+        game.fight();
+        assertNull(garden.getMonster());
+        assertEquals(80, game.getScore());
+    }
+
+    @Test
+    public void testRunFromMonsterGoesBackToOutside()
+    {
+        Game game = newGame();
+        game.goRoom(new Command("go", "north"));
+        assertEquals("in the campus garden", game.getCurrentRoom().getShortDescription());
+
+        game.run();
+        assertEquals("outside the main entrance of the university",
+                     game.getCurrentRoom().getShortDescription());
+        assertEquals(1, game.getSteps());
+    }
+
+    @Test
+    public void testCannotLeaveWhileMonsterIsAlive()
+    {
+        Game game = newGame();
+        game.goRoom(new Command("go", "north"));
+
+        game.goRoom(new Command("go", "south"));
+        assertEquals("in the campus garden", game.getCurrentRoom().getShortDescription());
+    }
+
+    @Test
+    public void testDefeatReturnsToStartAndRestoresHealth()
+    {
+        Game game = newGame();
+        game.goRoom(new Command("go", "north"));
+        game.getPlayer().takeDamage(18);
+
+        game.fight();
+
+        assertEquals("outside the main entrance of the university",
+                     game.getCurrentRoom().getShortDescription());
+        assertEquals(20, game.getPlayer().getHealth());
+    }
 }

@@ -59,6 +59,16 @@ public class GameConfigLoader
                 room.setNPC(new NPC(parts[0], parts[1]));
             }
 
+            String monster = props.getProperty(name + ".monster");
+            if(monster != null) {
+                String[] parts = monster.split(":");
+                if(parts.length != 4) {
+                    throw new RuntimeException("Invalid monster config for room " + name);
+                }
+                room.setMonster(new Monster(parts[0], Integer.parseInt(parts[1]),
+                                            Integer.parseInt(parts[2]), Integer.parseInt(parts[3])));
+            }
+
             String items = props.getProperty(name + ".items", "");
             if(!items.isEmpty()) {
                 for(String spec : items.split(",")) {

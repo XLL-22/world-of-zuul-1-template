@@ -57,4 +57,26 @@ public class PlayerTest
         player.setCurrentRoom(room2);
         assertSame(room2, player.getCurrentRoom());
     }
+
+    @Test
+    public void testHealth()
+    {
+        Room room = new Room("start");
+        Player player = new Player("Tester", room);
+
+        assertEquals(20, player.getHealth());
+        assertEquals(20, player.getMaxHealth());
+        assertTrue(player.isAlive());
+
+        player.takeDamage(5);
+        assertEquals(15, player.getHealth());
+
+        player.takeDamage(100);
+        assertEquals(0, player.getHealth());
+        assertFalse(player.isAlive());
+
+        player.resetHealth();
+        assertEquals(20, player.getHealth());
+        assertTrue(player.isAlive());
+    }
 }

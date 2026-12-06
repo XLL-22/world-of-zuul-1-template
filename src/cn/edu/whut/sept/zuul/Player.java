@@ -12,12 +12,15 @@ import java.io.Serializable;
  */
 public class Player implements Serializable
 {
-    private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 2L;
+    private static final int DEFAULT_HEALTH = 20;
 
     private String name;
     private Room currentRoom;
     private HashMap<String, Item> items;
     private int maxWeight;
+    private int health;
+    private int maxHealth;
 
     /**
      * 构造一个玩家。
@@ -30,6 +33,8 @@ public class Player implements Serializable
         this.currentRoom = startRoom;
         this.items = new HashMap<>();
         this.maxWeight = 20;
+        this.health = DEFAULT_HEALTH;
+        this.maxHealth = DEFAULT_HEALTH;
     }
 
     /**
@@ -122,6 +127,53 @@ public class Player implements Serializable
     public void setMaxWeight(int maxWeight)
     {
         this.maxWeight = maxWeight;
+    }
+
+    /**
+     * 获取当前生命值。
+     * @return 当前生命值
+     */
+    public int getHealth()
+    {
+        return health;
+    }
+
+    /**
+     * 获取生命值上限。
+     * @return 生命值上限
+     */
+    public int getMaxHealth()
+    {
+        return maxHealth;
+    }
+
+    /**
+     * 玩家受到伤害，生命值不会低于 0。
+     * @param amount 受到的伤害值
+     */
+    public void takeDamage(int amount)
+    {
+        health -= amount;
+        if(health < 0) {
+            health = 0;
+        }
+    }
+
+    /**
+     * 判断玩家是否还活着。
+     * @return 生命值大于 0 返回 true
+     */
+    public boolean isAlive()
+    {
+        return health > 0;
+    }
+
+    /**
+     * 把生命值恢复到上限，战败后回起点时调用。
+     */
+    public void resetHealth()
+    {
+        health = maxHealth;
     }
 
     /**

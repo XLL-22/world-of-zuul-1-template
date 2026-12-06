@@ -102,19 +102,21 @@ if (cmd != null) {
 
 **back。** 加了个 previousRoom，走之前把老房间存下来，back 就回去。回完清空，所以只能退一步，站在起点再退会提示已经在起点了。README 里还提到能连续回退的高级 back，我没做这个，感觉一步就够用了，时间想留给存档。
 
-## 五、自己加的两项
+## 五、自己加的几项
 
-课程说明写的是"包括但不限于"，README 也说可以自己设计功能，所以多加了两项。
+课程说明写的是"包括但不限于"，README 也说可以自己设计功能，所以后面又加了几项。
 
 **存档读档和槽位。** 用 Java 的序列化做的。Item、Room、Player 都 implements Serializable，另建了个 GameState 把当前房间、上个房间、玩家、是否通关打包。后来按 IDEA.md 里的想法改成三个槽位：save 后面跟 1、2、3，分别写 gamestate1.ser、gamestate2.ser、gamestate3.ser；load 后面跟同样的数字读对应文件。不带参数时还是用槽位 1，算是兼容最早的写法。槽位写错会提示 "Use save 1, save 2 or save 3."，不会生成乱七八糟的文件。这些 .ser 文件都加进 .gitignore 了，不会传上去。测试里分别存了起点和教室两个状态，再 load 回来，房间和步数都对，三个槽位不会互相覆盖。
 
 **任务目标。** 给游戏加了个通关条件，集齐 map、book、key 三件就算赢。take 完检查一遍，齐了就打一段恭喜的话。goal 命令能看到每件的状态和进度。通关标志也存进档了，读档不会丢。试的时候按顺序把三件捡齐，提示正常弹出来，goal 显示 3/3。
 
+**简单战斗。** 新增 Monster 类，怪物属性和房间一起放在配置文件里，格式是名字、生命值、伤害、奖励分。Room 里加了一个 monster 字段，getLongDescription 会把还活着的怪物显示出来。Player 加了 health 和 maxHealth，初始都是 20，受击后生命值不会小于 0。花园里放了一只 GuardDog，进去以后会提示 fight 或 run。怪物没解决前，go 和 back 都会被拦住，只能打或者跑。战斗逻辑写在 Game 里：玩家每次固定打 4 点，怪物没死才反击；打死怪物就移除它并加奖励分；玩家被打倒就回起点，生命值恢复满。new 了两个命令类 FightCommand 和 RunCommand，还是走原来的命令表，没有往 processCommand 里塞 if。
+
 ## 六、测试
 
 README 要求写单元测试。项目里没有 Maven 也没有 Gradle，我没去搭那套东西，直接下了个 junit-platform-console-standalone 的 jar，写个 run-tests.bat 一键编译运行，这样简单点。
 
-一开始写了四个测试类，一共 11 个方法。Item 测属性和描述。Room 测出口、物品增删。Player 测捡东西、重量、超重、换房间。CommandWords 测合法和非法的命令字。后来 GameTest 又补了移动、物品加分、进入条件、计步，还有存档槽位的读写和非法槽位校验，现在一共 20 个方法。run-tests.bat 也接了 JaCoCo，跑完会生成 coverage-report/index.html。行覆盖率大概 55%，Game 里面还有不少交互分支没测，后面有空再补。
+一开始写了四个测试类，一共 11 个方法。Item 测属性和描述。Room 测出口、物品增删。Player 测捡东西、重量、超重、换房间。CommandWords 测合法和非法的命令字。后来 GameTest 又补了移动、物品加分、进入条件、计步、存档槽位读写和非法槽位校验；新加的战斗又补了 MonsterTest，RoomTest 和 PlayerTest 也跟着加了怪物显示、受伤恢复的用例。现在一共 28 个方法。run-tests.bat 接了 JaCoCo，跑完会生成 coverage-report/index.html。行覆盖率大概 60.6%，Game 里面还有不少交互分支没测，后面有空再补。
 
 [run-tests.bat](run-tests.bat) 在根目录，双击就能跑。
 

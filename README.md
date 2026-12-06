@@ -97,6 +97,7 @@ java -cp out cn.edu.whut.sept.zuul.Main
 | `back` | 回到上一个房间 |
 | `whereami` | 显示当前位置 |
 | `goal` | 查看任务目标和进度 |
+| `fight` / `run` | 攻击当前房间的怪物 / 从怪物身边逃走 |
 | `save [1-3]` / `load [1-3]` | 存档 / 读档，三个槽位；不带参数时默认槽位 1 |
 | `dance` / `sing` | 彩蛋命令 |
 | `quit` | 退出游戏 |
@@ -120,7 +121,7 @@ java -cp out cn.edu.whut.sept.zuul.Main
 
 脚本会编译主代码和测试代码，跑 JUnit 5 的全部测试，然后用 JaCoCo 生成覆盖率报告。测试用的是 `lib` 目录下的 standalone jar，不需要 Maven/Gradle。
 
-测试运行结果：20 个测试全部通过。JaCoCo 行覆盖率约 55%。Item、Room、Player、ConfigLoader 和 GameState 覆盖得比较全，这次也补了存档槽位的读写测试；Game 类里还有 help、部分交互方法和一些分支没逐个测到，所以比例比上一版低了一些。详细的 HTML 报告在 `coverage-report/index.html`（本地生成，不提交到仓库）。
+测试运行结果：28 个测试全部通过。JaCoCo 行覆盖率约 60.6%。Item、Room、Player、Monster、ConfigLoader 和 GameState 覆盖得比较全，这次补了生命值、战斗、逃跑和战败回起点的测试；Game 类里还有 help、部分交互方法和一些分支没逐个测到。详细的 HTML 报告在 `coverage-report/index.html`（本地生成，不提交到仓库）。
 
 ### 项目结构
 
@@ -132,7 +133,7 @@ out/                         编译输出（gitignore 忽略）
 test-out/                    测试编译输出（gitignore 忽略）
 REPORT.md                    实践报告
 IDEA.md                      后续改进清单
-gameconfig.properties        游戏世界配置（房间/出口/物品/NPC）
+gameconfig.properties        游戏世界配置（房间/出口/物品/NPC/怪物）
 logging.properties           日志配置
 ```
 
@@ -143,4 +144,8 @@ logging.properties           日志配置
 ### 存档槽位
 
 存档分成三个槽位：`save 1` 写到 `gamestate1.ser`，`save 2` 写到 `gamestate2.ser`，`save 3` 写到 `gamestate3.ser`。读档用对应的 `load 1`、`load 2`、`load 3`。直接输入 `save` 或 `load` 仍然可以用，默认走槽位 1。槽位只认 1、2、3，输入其他数字会提示重新输入。
+
+### 战斗
+
+花园里有一只看门狗。进花园时会提示可以 `fight` 或 `run`，怪物没解决之前不能直接用 `go` 或 `back` 离开。玩家每次攻击造成 4 点伤害，怪物被打死后消失并给奖励分；如果玩家生命值降到 0，会被送回起点并把生命值补满。玩家的初始生命值是 20，怪物配置写在 `gameconfig.properties` 的 `.monster` 项里。
 

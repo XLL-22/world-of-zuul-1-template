@@ -41,6 +41,7 @@ public class Game
     private static final String SAVE_FILE_SUFFIX = ".ser";
     private static final String[] SAVE_SLOTS = {"1", "2", "3"};
     private static final String[] TARGET_ITEMS = {"map", "book", "key"};
+    private static final int PLAYER_DAMAGE = 4;
 
     private Parser parser;
     private Room currentRoom;
@@ -111,6 +112,8 @@ public class Game
         commands.put("sing", new SingCommand());
         commands.put("whereami", new WhereamiCommand());
         commands.put("talk", new TalkCommand());
+        commands.put("fight", new FightCommand());
+        commands.put("run", new RunCommand());
     }
 
     /**
@@ -187,6 +190,7 @@ public class Game
         System.out.println("Your command words are:");
         parser.showCommands();
         System.out.println("Save and load support three slots: save 1, save 2, save 3.");
+        System.out.println("When a monster appears, use fight or run.");
     }
 
     /**
@@ -197,6 +201,12 @@ public class Game
     {
         if(!command.hasSecondWord()) {
             System.out.println("Go where?");
+            return;
+        }
+
+        Monster blockingMonster = currentRoom.getMonster();
+        if(blockingMonster != null && blockingMonster.isAlive()) {
+            System.out.println("The " + blockingMonster.getName() + " is blocking you. Use fight or run.");
             return;
         }
 
@@ -215,7 +225,12 @@ public class Game
             player.setCurrentRoom(currentRoom);
             steps++;
             System.out.println(currentRoom.getLongDescription());
-            maybeTriggerEvent();
+            checkMonsterEncounter();
+
+            Monster monster = currentRoom.getMonster();
+            if(monster == null || !monster.isAlive()) {
+                maybeTriggerEvent();
+            }
         }
     }
 
@@ -256,6 +271,12 @@ public class Game
      */
     public void goBack()
     {
+        Monster blockingMonster = currentRoom.getMonster();
+        if(blockingMonster != null && blockingMonster.isAlive()) {
+            System.out.println("The " + blockingMonster.getName() + " is blocking you. Use fight or run.");
+            return;
+        }
+
         if(previousRoom == null) {
             System.out.println("You cannot go back. You are at the starting point.");
             return;
@@ -406,6 +427,79 @@ public class Game
             return;
         }
         System.out.println(npc.getName() + ": \"" + npc.getMessage() + "\"");
+    }
+
+    /**
+     * 进入有怪物的房间时给出战斗提示。
+     */
+    private void checkMonsterEncounter()
+    {
+        Monster monster = currentRoom.getMonster();
+        if(monster != null && monster.isAlive()) {
+            System.out.println("A " + monster.getName() + " blocks the way! Type 'fight' or 'run'.");
+            LOGGER.info("Monster encountered: " + monster.getName());
+        }
+    }
+
+    /**
+     * 执行fight指令，攻击当前房间里的怪物。
+     * 玩家先出手，怪物没死才会反击；玩家被打倒时回到起点并恢复生命值。
+     */
+    public void fight()
+    {
+        Monster monster = currentRoom.getMonster();
+        if(monster == null || !monster.isAlive()) {
+            System.out.println("There is nothing to fight here.");
+            return;
+        }
+
+        System.out.println("You hit the " + monster.getName() + " for " + PLAYER_DAMAGE + " damage.");
+        monster.takeDamage(PLAYER_DAMAGE);
+
+        if(!monster.isAlive()) {
+            int reward = monster.getReward();
+            currentRoom.removeMonster();
+            score += reward;
+            LOGGER.info("Monster defeated: " + monster.getName() + ", reward=" + reward);
+            System.out.println("The " + monster.getName() + " is defeated! (+" + reward + " points)");
+            return;
+        }
+
+        int damage = monster.getDamage();
+        player.takeDamage(damage);
+        System.out.println("The " + monster.getName() + " hits you for " + damage + " damage.");
+        System.out.println("Health: " + player.getHealth() + "/" + player.getMaxHealth());
+
+        if(!player.isAlive()) {
+            LOGGER.warning("Player defeated by " + monster.getName() + ". Returned to start.");
+            System.out.println("You are knocked out by the " + monster.getName() + ".");
+            currentRoom = startRoom;
+            previousRoom = null;
+            player.setCurrentRoom(currentRoom);
+            player.resetHealth();
+            System.out.println("You wake up at the entrance. Health restored to " + player.getHealth() + ".");
+            System.out.println(currentRoom.getLongDescription());
+        }
+    }
+
+    /**
+     * 执行run指令，从怪物身边逃回上一个房间。
+     */
+    public void run()
+    {
+        Monster monster = currentRoom.getMonster();
+        if(monster == null || !monster.isAlive()) {
+            System.out.println("There is nothing to run from.");
+            return;
+        }
+
+        Room target = previousRoom != null ? previousRoom : startRoom;
+        currentRoom = target;
+        previousRoom = null;
+        player.setCurrentRoom(currentRoom);
+        LOGGER.info("Player ran away from " + monster.getName() + ".");
+        System.out.println("You run away from the " + monster.getName() + ".");
+        System.out.println(currentRoom.getLongDescription());
     }
 
     /**
