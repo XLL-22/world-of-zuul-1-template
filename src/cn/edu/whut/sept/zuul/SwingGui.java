@@ -40,6 +40,8 @@ public class SwingGui
     private final JButton saveButton;
     private final JButton loadButton;
     private final JButton savesButton;
+    private final JButton fightButton;
+    private final JButton runButton;
     private final JButton[] directionButtons;
     private final DefaultListModel<String> infoModel;
     private final PrintStream originalOut;
@@ -74,6 +76,8 @@ public class SwingGui
         saveButton = new JButton("Save");
         loadButton = new JButton("Load");
         savesButton = new JButton("Saves");
+        fightButton = new JButton("Fight");
+        runButton = new JButton("Run");
         directionButtons = new JButton[DIRECTIONS.length];
         infoModel = new DefaultListModel<>();
 
@@ -112,7 +116,15 @@ public class SwingGui
             directionButtons[i] = button;
             directionPanel.add(button);
         }
-        sidePanel.add(directionPanel, BorderLayout.SOUTH);
+
+        JPanel combatPanel = new JPanel(new GridLayout(1, 2));
+        combatPanel.add(fightButton);
+        combatPanel.add(runButton);
+
+        JPanel sideBottomPanel = new JPanel(new BorderLayout());
+        sideBottomPanel.add(directionPanel, BorderLayout.NORTH);
+        sideBottomPanel.add(combatPanel, BorderLayout.SOUTH);
+        sidePanel.add(sideBottomPanel, BorderLayout.SOUTH);
         frame.add(sidePanel, BorderLayout.EAST);
 
         inputField.addActionListener(e -> execute(inputField.getText()));
@@ -120,6 +132,8 @@ public class SwingGui
         saveButton.addActionListener(e -> execute("save " + slotBox.getSelectedItem()));
         loadButton.addActionListener(e -> execute("load " + slotBox.getSelectedItem()));
         savesButton.addActionListener(e -> execute("saves"));
+        fightButton.addActionListener(e -> execute("fight"));
+        runButton.addActionListener(e -> execute("run"));
 
         frame.addWindowListener(new WindowAdapter() {
             @Override
@@ -166,6 +180,8 @@ public class SwingGui
             saveButton.setEnabled(false);
             loadButton.setEnabled(false);
             savesButton.setEnabled(false);
+            fightButton.setEnabled(false);
+            runButton.setEnabled(false);
             for(JButton button : directionButtons) {
                 button.setEnabled(false);
             }
@@ -187,9 +203,12 @@ public class SwingGui
         infoModel.addElement("Score: " + game.getScore() + ", steps: " + game.getSteps());
 
         Monster monster = room.getMonster();
-        if(monster != null && monster.isAlive()) {
+        boolean monsterAlive = monster != null && monster.isAlive();
+        if(monsterAlive) {
             infoModel.addElement("Monster: " + monster.getLongDescription());
         }
+        fightButton.setEnabled(monsterAlive);
+        runButton.setEnabled(monsterAlive);
 
         ArrayList<String> exits = room.getExitDirections();
         for(int i = 0; i < DIRECTIONS.length; i++) {
