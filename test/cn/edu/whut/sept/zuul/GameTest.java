@@ -191,4 +191,22 @@ public class GameTest
                      game.getCurrentRoom().getShortDescription());
         assertEquals(20, game.getPlayer().getHealth());
     }
+
+    @Test
+    public void testExecuteCommandFromLine()
+    {
+        Game game = newGame();
+        game.executeCommand("take map");
+        assertNotNull(game.getPlayer().getItem("map"));
+    }
+
+    @Test
+    public void testQuitFlag()
+    {
+        Game game = newGame();
+        assertFalse(game.isWantToQuit());
+
+        game.executeCommand("quit");
+        assertTrue(game.isWantToQuit());
+    }
 }

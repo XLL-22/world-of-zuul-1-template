@@ -79,6 +79,12 @@ javac -encoding UTF-8 -d out src\cn\edu\whut\sept\zuul\*.java
 java -cp out cn.edu.whut.sept.zuul.Main
 ```
 
+如果想打开图形界面，编译后改成：
+
+```bash
+java -cp out cn.edu.whut.sept.zuul.SwingGui
+```
+
 `-encoding UTF-8` 是因为源码里有中文注释，`-d out` 把编译结果放到 `out` 目录，不污染源码。
 
 ### 命令列表
@@ -121,7 +127,7 @@ java -cp out cn.edu.whut.sept.zuul.Main
 
 脚本会编译主代码和测试代码，跑 JUnit 5 的全部测试，然后用 JaCoCo 生成覆盖率报告。测试用的是 `lib` 目录下的 standalone jar，不需要 Maven/Gradle。
 
-测试运行结果：28 个测试全部通过。JaCoCo 行覆盖率约 60.6%。Item、Room、Player、Monster、ConfigLoader 和 GameState 覆盖得比较全，这次补了生命值、战斗、逃跑和战败回起点的测试；Game 类里还有 help、部分交互方法和一些分支没逐个测到。详细的 HTML 报告在 `coverage-report/index.html`（本地生成，不提交到仓库）。
+测试运行结果：34 个测试全部通过。JaCoCo 行覆盖率约 55.6%。这次补了 Parser 的行解析、Game 的一行命令入口、战斗、生命值、存档槽位等测试；图形界面类本身没有放到 JUnit 里跑，所以覆盖率被 SwingGui 拉低了一些。详细的 HTML 报告在 `coverage-report/index.html`（本地生成，不提交到仓库）。
 
 ### 项目结构
 
@@ -148,4 +154,8 @@ logging.properties           日志配置
 ### 战斗
 
 花园里有一只看门狗。进花园时会提示可以 `fight` 或 `run`，怪物没解决之前不能直接用 `go` 或 `back` 离开。玩家每次攻击造成 4 点伤害，怪物被打死后消失并给奖励分；如果玩家生命值降到 0，会被送回起点并把生命值补满。玩家的初始生命值是 20，怪物配置写在 `gameconfig.properties` 的 `.monster` 项里。
+
+### 图形界面
+
+`SwingGui` 是另一个入口，不改变命令行版 `Main`。窗口里有房间描述文本区、命令输入框、方向按钮和右侧状态栏。方向按钮按当前房间的出口自动启用或禁用，状态栏会显示房间、生命值、分数、步数、怪物和物品列表。界面运行时把 `System.out` 接到文本区，提交的文字交给 `Game.executeCommand()`，所以命令分派仍然走原来的命令对象。
 

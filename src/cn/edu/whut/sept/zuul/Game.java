@@ -176,6 +176,17 @@ public class Game
         }
     }
 
+    /**
+     * 执行一行文字命令，供图形界面调用。
+     * 控制台仍然走 play() 里的 Scanner，这里只是换一个入口，命令处理逻辑不变。
+     * @param inputLine 用户输入的一行命令
+     */
+    public void executeCommand(String inputLine)
+    {
+        System.out.println("> " + inputLine);
+        processCommand(parser.parseLine(inputLine));
+    }
+
     // implementations of user commands:
 
     /**
@@ -677,6 +688,15 @@ public class Game
     public int getSteps()
     {
         return steps;
+    }
+
+    /**
+     * 判断玩家是否已经输入 quit，供图形界面禁用输入框使用。
+     * @return 已退出返回 true
+     */
+    public boolean isWantToQuit()
+    {
+        return wantToQuit;
     }
 
     /**

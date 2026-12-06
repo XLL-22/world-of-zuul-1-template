@@ -53,4 +53,16 @@ public class RoomTest
         assertNull(room.getMonster());
         assertFalse(room.getLongDescription().contains("GuardDog"));
     }
+
+    @Test
+    public void testExitAndItemNames()
+    {
+        Room room = new Room("lab");
+        Room northRoom = new Room("north room");
+        room.setExit("north", northRoom);
+        room.addItem("key", new Item("key", "a key", 1));
+
+        assertTrue(room.getExitDirections().contains("north"));
+        assertTrue(room.getItemNames().contains("key"));
+    }
 }

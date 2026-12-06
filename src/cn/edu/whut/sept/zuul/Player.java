@@ -1,5 +1,6 @@
 package cn.edu.whut.sept.zuul;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.io.Serializable;
 
@@ -174,6 +175,17 @@ public class Player implements Serializable
     public void resetHealth()
     {
         health = maxHealth;
+    }
+
+    /**
+     * 获取玩家携带的所有物品名称。
+     * @return 物品名称列表
+     */
+    public ArrayList<String> getItemNames()
+    {
+        ArrayList<String> names = new ArrayList<>();
+        names.addAll(items.keySet());
+        return names;
     }
 
     /**

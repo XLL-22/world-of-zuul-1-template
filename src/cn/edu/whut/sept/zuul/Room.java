@@ -1,5 +1,6 @@
 package cn.edu.whut.sept.zuul;
 
+import java.util.ArrayList;
 import java.util.Set;
 import java.util.HashMap;
 import java.io.Serializable;
@@ -198,5 +199,27 @@ public class Room implements Serializable
     public Room getExit(String direction)
     {
         return exits.get(direction);
+    }
+
+    /**
+     * 获取当前房间所有可用出口方向。
+     * @return 出口方向列表
+     */
+    public ArrayList<String> getExitDirections()
+    {
+        ArrayList<String> directions = new ArrayList<>();
+        directions.addAll(exits.keySet());
+        return directions;
+    }
+
+    /**
+     * 获取当前房间内所有物品名称。
+     * @return 物品名称列表
+     */
+    public ArrayList<String> getItemNames()
+    {
+        ArrayList<String> names = new ArrayList<>();
+        names.addAll(items.keySet());
+        return names;
     }
 }

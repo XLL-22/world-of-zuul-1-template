@@ -17,6 +17,7 @@ public class PlayerTest
 
         assertTrue(player.addItem(item));
         assertSame(item, player.getItem("map"));
+        assertTrue(player.getItemNames().contains("map"));
         assertEquals(2, player.getTotalWeight());
     }
 
