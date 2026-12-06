@@ -2,6 +2,7 @@ package cn.edu.whut.sept.zuul;
 
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JList;
 import javax.swing.JPanel;
@@ -10,6 +11,7 @@ import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
+import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -28,11 +30,16 @@ import java.util.ArrayList;
 public class SwingGui
 {
     private static final String[] DIRECTIONS = {"north", "south", "east", "west", "up", "down"};
+    private static final String[] SLOT_VALUES = {"1", "2", "3"};
 
     private final Game game;
     private final JTextArea outputArea;
     private final JTextField inputField;
     private final JButton sendButton;
+    private final JComboBox<String> slotBox;
+    private final JButton saveButton;
+    private final JButton loadButton;
+    private final JButton savesButton;
     private final JButton[] directionButtons;
     private final DefaultListModel<String> infoModel;
     private final PrintStream originalOut;
@@ -63,6 +70,10 @@ public class SwingGui
 
         inputField = new JTextField();
         sendButton = new JButton("Send");
+        slotBox = new JComboBox<>(SLOT_VALUES);
+        saveButton = new JButton("Save");
+        loadButton = new JButton("Load");
+        savesButton = new JButton("Saves");
         directionButtons = new JButton[DIRECTIONS.length];
         infoModel = new DefaultListModel<>();
 
@@ -76,7 +87,17 @@ public class SwingGui
         JPanel inputPanel = new JPanel(new BorderLayout());
         inputPanel.add(inputField, BorderLayout.CENTER);
         inputPanel.add(sendButton, BorderLayout.EAST);
-        mainPanel.add(inputPanel, BorderLayout.SOUTH);
+
+        JPanel savePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        savePanel.add(slotBox);
+        savePanel.add(saveButton);
+        savePanel.add(loadButton);
+        savePanel.add(savesButton);
+
+        JPanel bottomPanel = new JPanel(new BorderLayout());
+        bottomPanel.add(inputPanel, BorderLayout.NORTH);
+        bottomPanel.add(savePanel, BorderLayout.SOUTH);
+        mainPanel.add(bottomPanel, BorderLayout.SOUTH);
         frame.add(mainPanel, BorderLayout.CENTER);
 
         JPanel sidePanel = new JPanel(new BorderLayout());
@@ -96,6 +117,9 @@ public class SwingGui
 
         inputField.addActionListener(e -> execute(inputField.getText()));
         sendButton.addActionListener(e -> execute(inputField.getText()));
+        saveButton.addActionListener(e -> execute("save " + slotBox.getSelectedItem()));
+        loadButton.addActionListener(e -> execute("load " + slotBox.getSelectedItem()));
+        savesButton.addActionListener(e -> execute("saves"));
 
         frame.addWindowListener(new WindowAdapter() {
             @Override
@@ -138,6 +162,13 @@ public class SwingGui
             System.out.println("Thank you for playing.  Good bye.");
             inputField.setEnabled(false);
             sendButton.setEnabled(false);
+            slotBox.setEnabled(false);
+            saveButton.setEnabled(false);
+            loadButton.setEnabled(false);
+            savesButton.setEnabled(false);
+            for(JButton button : directionButtons) {
+                button.setEnabled(false);
+            }
         }
     }
 
@@ -195,6 +226,12 @@ public class SwingGui
             for(String name : carriedItems) {
                 infoModel.addElement("  " + name + " - " + player.getItem(name).getLongDescription());
             }
+        }
+
+        infoModel.addElement("Save slots:");
+        for(String slot : SLOT_VALUES) {
+            String status = game.hasSaveInSlot(slot) ? "saved" : "empty";
+            infoModel.addElement("  slot " + slot + ": " + status);
         }
     }
 
