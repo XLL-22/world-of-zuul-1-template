@@ -129,7 +129,7 @@ java -cp out cn.edu.whut.sept.zuul.SwingGui
 
 脚本会编译主代码和测试代码，跑 JUnit 5 的全部测试，然后用 JaCoCo 生成覆盖率报告。测试用的是 `lib` 目录下的 standalone jar，不需要 Maven/Gradle。
 
-测试运行结果：37 个测试全部通过。JaCoCo 行覆盖率约 53.8%。测试包括 Parser 的行解析、Game 的一行命令入口、战斗、生命值、存档槽位、连续 back、存档列表等内容；图形界面类本身没有放到 JUnit 里跑，所以覆盖率被 SwingGui 拉低了一些。详细的 HTML 报告在 `coverage-report/index.html`（本地生成，不提交到仓库）。
+测试运行结果：37 个测试全部通过。JaCoCo 行覆盖率约 52.6%。测试包括 Parser 的行解析、Game 的一行命令入口、战斗、生命值、存档槽位、连续 back、存档列表等内容；图形界面类本身没有放到 JUnit 里跑，所以覆盖率被 SwingGui 拉低了一些。详细的 HTML 报告在 `coverage-report/index.html`（本地生成，不提交到仓库）。
 
 ### 项目结构
 
@@ -159,5 +159,5 @@ logging.properties           日志配置
 
 ### 图形界面
 
-`SwingGui` 是另一个入口，不改变命令行版 `Main`。窗口里有房间描述文本区、命令输入框、方向按钮和右侧状态栏。方向按钮按当前房间的出口自动启用或禁用，状态栏会显示房间、生命值、分数、步数、怪物和物品列表。输入框下面还有槽位选择框和 `Save`、`Load`、`Saves` 三个按钮，分别对应 `save 编号`、`load 编号` 和 `saves`，侧栏也会显示三个槽位是 `saved` 还是 `empty`。右侧方向按钮下面还有 `Fight` 和 `Run` 两个按钮，只有当前房间有活着的怪物时才启用，点击后分别执行 `fight` 和 `run`。界面运行时把 `System.out` 接到文本区，提交的文字交给 `Game.executeCommand()`，所以命令分派仍然走原来的命令对象。
+`SwingGui` 是另一个入口，不改变命令行版 `Main`。窗口里有房间描述文本区、命令输入框、方向按钮和右侧状态栏。方向按钮按当前房间的出口自动启用或禁用，状态栏会显示房间、生命值、分数、步数、怪物和物品列表。输入框下面还有槽位选择框和 `Save`、`Load`、`Saves` 三个按钮，分别对应 `save 编号`、`load 编号` 和 `saves`，侧栏也会显示三个槽位是 `saved` 还是 `empty`。右侧方向按钮下面还有 `Fight` 和 `Run` 两个按钮，只有当前房间有活着的怪物时才启用，点击后分别执行 `fight` 和 `run`。输入框和存档按钮之间还有 `Look`、`Back`、`Goal`、`Help` 四个常用按钮，分别执行同名命令。界面运行时把 `System.out` 接到文本区，提交的文字交给 `Game.executeCommand()`，所以命令分派仍然走原来的命令对象。
 

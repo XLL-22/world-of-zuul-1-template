@@ -42,6 +42,10 @@ public class SwingGui
     private final JButton savesButton;
     private final JButton fightButton;
     private final JButton runButton;
+    private final JButton lookButton;
+    private final JButton backButton;
+    private final JButton goalButton;
+    private final JButton helpButton;
     private final JButton[] directionButtons;
     private final DefaultListModel<String> infoModel;
     private final PrintStream originalOut;
@@ -78,6 +82,10 @@ public class SwingGui
         savesButton = new JButton("Saves");
         fightButton = new JButton("Fight");
         runButton = new JButton("Run");
+        lookButton = new JButton("Look");
+        backButton = new JButton("Back");
+        goalButton = new JButton("Goal");
+        helpButton = new JButton("Help");
         directionButtons = new JButton[DIRECTIONS.length];
         infoModel = new DefaultListModel<>();
 
@@ -92,6 +100,12 @@ public class SwingGui
         inputPanel.add(inputField, BorderLayout.CENTER);
         inputPanel.add(sendButton, BorderLayout.EAST);
 
+        JPanel commandPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        commandPanel.add(lookButton);
+        commandPanel.add(backButton);
+        commandPanel.add(goalButton);
+        commandPanel.add(helpButton);
+
         JPanel savePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         savePanel.add(slotBox);
         savePanel.add(saveButton);
@@ -100,6 +114,7 @@ public class SwingGui
 
         JPanel bottomPanel = new JPanel(new BorderLayout());
         bottomPanel.add(inputPanel, BorderLayout.NORTH);
+        bottomPanel.add(commandPanel, BorderLayout.CENTER);
         bottomPanel.add(savePanel, BorderLayout.SOUTH);
         mainPanel.add(bottomPanel, BorderLayout.SOUTH);
         frame.add(mainPanel, BorderLayout.CENTER);
@@ -134,6 +149,10 @@ public class SwingGui
         savesButton.addActionListener(e -> execute("saves"));
         fightButton.addActionListener(e -> execute("fight"));
         runButton.addActionListener(e -> execute("run"));
+        lookButton.addActionListener(e -> execute("look"));
+        backButton.addActionListener(e -> execute("back"));
+        goalButton.addActionListener(e -> execute("goal"));
+        helpButton.addActionListener(e -> execute("help"));
 
         frame.addWindowListener(new WindowAdapter() {
             @Override
@@ -182,6 +201,10 @@ public class SwingGui
             savesButton.setEnabled(false);
             fightButton.setEnabled(false);
             runButton.setEnabled(false);
+            lookButton.setEnabled(false);
+            backButton.setEnabled(false);
+            goalButton.setEnabled(false);
+            helpButton.setEnabled(false);
             for(JButton button : directionButtons) {
                 button.setEnabled(false);
             }
