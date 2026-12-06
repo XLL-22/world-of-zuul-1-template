@@ -100,7 +100,7 @@ if (cmd != null) {
 
 这批改的时候出过一次岔子。我把 Game 里的 currentRoom 字段误删了，但十几个地方还在用，编译直接报了 12 个"找不到符号"。一看错误信息就知道是字段少了，补回去就好了。也算个教训，改字段声明的时候得看清楚。
 
-**back。** 加了个 previousRoom，走之前把老房间存下来，back 就回去。回完清空，所以只能退一步，站在起点再退会提示已经在起点了。README 里还提到能连续回退的高级 back，我没做这个，感觉一步就够用了，时间想留给存档。
+**back。** 最早加了个 previousRoom，走之前把老房间存下来，back 就回去，回完清空，所以只能退一步。后来 README 里提到的高级 back 也补上了：Game 里改用 ArrayList 当栈，每次成功移动把离开的房间压进去，back 就从栈顶弹出，重复输入可以沿着走过的路线一路退回起点。run 也跟着从栈里退一步，战斗失败或传送回起点时把历史清空。存档的 GameState 里加了 roomHistory，读档后还能继续 back；旧存档没有这个字段时会退回原来的单步记录。
 
 ## 五、自己加的几项
 
@@ -118,7 +118,7 @@ if (cmd != null) {
 
 README 要求写单元测试。项目里没有 Maven 也没有 Gradle，我没去搭那套东西，直接下了个 junit-platform-console-standalone 的 jar，写个 run-tests.bat 一键编译运行，这样简单点。
 
-一开始写了四个测试类，一共 11 个方法。Item 测属性和描述。Room 测出口、物品增删。Player 测捡东西、重量、超重、换房间。CommandWords 测合法和非法的命令字。后来 GameTest 又补了移动、物品加分、进入条件、计步、存档槽位读写和非法槽位校验；战斗补了 MonsterTest，RoomTest 和 PlayerTest 加了怪物显示、受伤恢复的用例；做图形界面时又补了 ParserTest，测 parseLine 的两词、单词和未知命令。现在一共 34 个方法。run-tests.bat 接了 JaCoCo，跑完会生成 coverage-report/index.html。行覆盖率大概 55.6%，SwingGui 没有放进 JUnit 跑，Game 里也还有不少交互分支没测。
+一开始写了四个测试类，一共 11 个方法。Item 测属性和描述。Room 测出口、物品增删。Player 测捡东西、重量、超重、换房间。CommandWords 测合法和非法的命令字。后来 GameTest 又补了移动、物品加分、进入条件、计步、存档槽位读写和非法槽位校验；战斗补了 MonsterTest，RoomTest 和 PlayerTest 加了怪物显示、受伤恢复的用例；做图形界面时又补了 ParserTest，测 parseLine 的两词、单词和未知命令。高级 back 加了连续回退和读档恢复历史的用例。现在一共 36 个方法。run-tests.bat 接了 JaCoCo，跑完会生成 coverage-report/index.html。行覆盖率大概 57.1%，SwingGui 没有放进 JUnit 跑，Game 里也还有不少交互分支没测。
 
 [run-tests.bat](run-tests.bat) 在根目录，双击就能跑。
 

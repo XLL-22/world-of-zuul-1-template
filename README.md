@@ -100,7 +100,7 @@ java -cp out cn.edu.whut.sept.zuul.SwingGui
 | `take <物品>` | 拾取房间内的物品 |
 | `drop <物品>` | 丢弃身上的物品到当前房间 |
 | `eat [cookie]` | 吃掉 magic cookie，提升负重上限 |
-| `back` | 回到上一个房间 |
+| `back` | 沿走过的路线连续回退，重复输入可回到起点 |
 | `whereami` | 显示当前位置 |
 | `goal` | 查看任务目标和进度 |
 | `fight` / `run` | 攻击当前房间的怪物 / 从怪物身边逃走 |

@@ -47,6 +47,7 @@ public class Game
     private Room currentRoom;
     private Room startRoom;
     private Room previousRoom;
+    private ArrayList<Room> roomHistory;
     private Player player;
     private HashMap<String, GameCommand> commands;
     private ArrayList<Event> events;
@@ -67,6 +68,7 @@ public class Game
         parser = new Parser();
         createCommands();
         createEvents();
+        roomHistory = new ArrayList<>();
         wantToQuit = false;
         gameWon = false;
         score = 0;
@@ -231,6 +233,7 @@ public class Game
             System.out.println("You need the " + nextRoom.getRequiredItem() + " to enter.");
         }
         else {
+            roomHistory.add(currentRoom);
             previousRoom = currentRoom;
             currentRoom = nextRoom;
             player.setCurrentRoom(currentRoom);
@@ -272,13 +275,14 @@ public class Game
     {
         System.out.println("The floor gives way! You fall and land back at the entrance.");
         currentRoom = startRoom;
+        roomHistory.clear();
         previousRoom = null;
         player.setCurrentRoom(currentRoom);
         System.out.println(currentRoom.getLongDescription());
     }
 
     /**
-     * 执行back指令，退回上一个房间。
+     * 执行back指令，沿走过的路线连续回退。
      */
     public void goBack()
     {
@@ -288,12 +292,12 @@ public class Game
             return;
         }
 
-        if(previousRoom == null) {
+        if(roomHistory.isEmpty()) {
             System.out.println("You cannot go back. You are at the starting point.");
             return;
         }
-        currentRoom = previousRoom;
-        previousRoom = null;
+        currentRoom = roomHistory.remove(roomHistory.size() - 1);
+        previousRoom = roomHistory.isEmpty() ? null : roomHistory.get(roomHistory.size() - 1);
         player.setCurrentRoom(currentRoom);
         System.out.println(currentRoom.getLongDescription());
     }
@@ -485,6 +489,7 @@ public class Game
             LOGGER.warning("Player defeated by " + monster.getName() + ". Returned to start.");
             System.out.println("You are knocked out by the " + monster.getName() + ".");
             currentRoom = startRoom;
+            roomHistory.clear();
             previousRoom = null;
             player.setCurrentRoom(currentRoom);
             player.resetHealth();
@@ -504,9 +509,9 @@ public class Game
             return;
         }
 
-        Room target = previousRoom != null ? previousRoom : startRoom;
+        Room target = roomHistory.isEmpty() ? startRoom : roomHistory.remove(roomHistory.size() - 1);
         currentRoom = target;
-        previousRoom = null;
+        previousRoom = roomHistory.isEmpty() ? null : roomHistory.get(roomHistory.size() - 1);
         player.setCurrentRoom(currentRoom);
         LOGGER.info("Player ran away from " + monster.getName() + ".");
         System.out.println("You run away from the " + monster.getName() + ".");
@@ -552,7 +557,7 @@ public class Game
         }
 
         try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(fileName))) {
-            GameState state = new GameState(currentRoom, previousRoom, player, gameWon, score, steps);
+            GameState state = new GameState(currentRoom, previousRoom, roomHistory, player, gameWon, score, steps);
             oos.writeObject(state);
             LOGGER.info("Game saved to slot " + slot + ". Room=" + currentRoom.getShortDescription()
                         + ", score=" + score + ", steps=" + steps);
@@ -593,6 +598,19 @@ public class Game
             player = state.getPlayer();
             player.setCurrentRoom(currentRoom);
             previousRoom = state.getPreviousRoom();
+            roomHistory = state.getRoomHistory();
+            if(roomHistory == null) {
+                roomHistory = new ArrayList<>();
+                if(previousRoom != null) {
+                    roomHistory.add(previousRoom);
+                }
+            }
+            if(roomHistory.isEmpty()) {
+                previousRoom = null;
+            }
+            else {
+                previousRoom = roomHistory.get(roomHistory.size() - 1);
+            }
             gameWon = state.isGameWon();
             score = state.getScore();
             steps = state.getSteps();

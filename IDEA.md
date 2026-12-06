@@ -8,6 +8,7 @@
 - [x] 锁门与钥匙：office 默认锁着，要带 key 才能进。goRoom 里加个判断，进不去时提示原因
 - [x] magic cookie：某个房间藏一个 cookie，`eat cookie` 把负重上限从 20 提到 30，README 里列过这项
 - [x] 彩蛋命令：`dance`、`sing`、`whereami`，纯玩，但演示的时候有趣
+- [x] 高级 back：用 ArrayList 当栈，连续 back 可以一路退回起点，存档也能恢复历史
 
 ## 中等工作量（一两次提交）
 

@@ -209,4 +209,50 @@ public class GameTest
         game.executeCommand("quit");
         assertTrue(game.isWantToQuit());
     }
+
+    @Test
+    public void testBackCanRetraceMultipleRooms()
+    {
+        Game game = newGame();
+        game.takeItem(new Command("take", "map"));
+        game.goRoom(new Command("go", "east"));
+        game.goRoom(new Command("go", "north"));
+        assertEquals("in the university library", game.getCurrentRoom().getShortDescription());
+
+        game.goBack();
+        assertEquals("in a lecture theater", game.getCurrentRoom().getShortDescription());
+
+        game.goBack();
+        assertEquals("outside the main entrance of the university",
+                     game.getCurrentRoom().getShortDescription());
+
+        game.goBack();
+        assertEquals("outside the main entrance of the university",
+                     game.getCurrentRoom().getShortDescription());
+    }
+
+    @Test
+    public void testSaveLoadKeepsBackHistory()
+    {
+        Game game = newGame();
+        game.takeItem(new Command("take", "map"));
+        game.goRoom(new Command("go", "east"));
+        game.goRoom(new Command("go", "north"));
+        game.saveGame(new Command("save", "3"));
+
+        game.goBack();
+        game.goBack();
+        assertEquals("outside the main entrance of the university",
+                     game.getCurrentRoom().getShortDescription());
+
+        game.loadGame(new Command("load", "3"));
+        assertEquals("in the university library", game.getCurrentRoom().getShortDescription());
+
+        game.goBack();
+        assertEquals("in a lecture theater", game.getCurrentRoom().getShortDescription());
+
+        game.goBack();
+        assertEquals("outside the main entrance of the university",
+                     game.getCurrentRoom().getShortDescription());
+    }
 }
