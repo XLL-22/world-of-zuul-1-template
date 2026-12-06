@@ -104,6 +104,7 @@ java -cp out cn.edu.whut.sept.zuul.SwingGui
 | `whereami` | 显示当前位置 |
 | `goal` | 查看任务目标和进度 |
 | `fight` / `run` | 攻击当前房间的怪物 / 从怪物身边逃走 |
+| `talk` | 和当前房间的 NPC 对话 |
 | `save [1-3]` / `load [1-3]` | 存档 / 读档，三个槽位；不带参数时默认槽位 1 |
 | `dance` / `sing` | 彩蛋命令 |
 | `quit` | 退出游戏 |
