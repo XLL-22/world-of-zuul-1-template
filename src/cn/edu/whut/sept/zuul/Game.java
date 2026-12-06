@@ -17,6 +17,7 @@ import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.logging.Logger;
 import java.util.logging.LogManager;
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.ObjectOutputStream;
 import java.io.ObjectInputStream;
@@ -108,6 +109,7 @@ public class Game
         commands.put("back", new BackCommand());
         commands.put("save", new SaveCommand());
         commands.put("load", new LoadCommand());
+        commands.put("saves", new SavesCommand());
         commands.put("goal", new GoalCommand());
         commands.put("eat", new EatCommand());
         commands.put("dance", new DanceCommand());
@@ -202,7 +204,7 @@ public class Game
         System.out.println();
         System.out.println("Your command words are:");
         parser.showCommands();
-        System.out.println("Save and load support three slots: save 1, save 2, save 3.");
+        System.out.println("Save and load support three slots: save 1, save 2, save 3. Use saves to list them.");
         System.out.println("When a monster appears, use fight or run.");
     }
 
@@ -531,6 +533,30 @@ public class Game
             }
         }
         return null;
+    }
+
+    /**
+     * 判断某个槽位是否已有存档。
+     * @param slot 槽位编号
+     * @return 有存档返回 true，槽位不合法或没有存档返回 false
+     */
+    public boolean hasSaveInSlot(String slot)
+    {
+        String fileName = getSaveFileName(slot);
+        return fileName != null && new File(fileName).exists();
+    }
+
+    /**
+     * 列出三个存档槽位的使用情况。
+     */
+    public void listSaveSlots()
+    {
+        System.out.println("Save slots:");
+        for(String slot : SAVE_SLOTS) {
+            String fileName = getSaveFileName(slot);
+            String status = hasSaveInSlot(slot) ? "saved" : "empty";
+            System.out.println("  slot " + slot + ": " + fileName + " - " + status);
+        }
     }
 
     /**

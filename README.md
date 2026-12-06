@@ -106,6 +106,7 @@ java -cp out cn.edu.whut.sept.zuul.SwingGui
 | `fight` / `run` | 攻击当前房间的怪物 / 从怪物身边逃走 |
 | `talk` | 和当前房间的 NPC 对话 |
 | `save [1-3]` / `load [1-3]` | 存档 / 读档，三个槽位；不带参数时默认槽位 1 |
+| `saves` | 查看三个存档槽位哪个有存档 |
 | `dance` / `sing` | 彩蛋命令 |
 | `quit` | 退出游戏 |
 
@@ -150,7 +151,7 @@ logging.properties           日志配置
 
 ### 存档槽位
 
-存档分成三个槽位：`save 1` 写到 `gamestate1.ser`，`save 2` 写到 `gamestate2.ser`，`save 3` 写到 `gamestate3.ser`。读档用对应的 `load 1`、`load 2`、`load 3`。直接输入 `save` 或 `load` 仍然可以用，默认走槽位 1。槽位只认 1、2、3，输入其他数字会提示重新输入。
+存档分成三个槽位：`save 1` 写到 `gamestate1.ser`，`save 2` 写到 `gamestate2.ser`，`save 3` 写到 `gamestate3.ser`。读档用对应的 `load 1`、`load 2`、`load 3`。直接输入 `save` 或 `load` 仍然可以用，默认走槽位 1。槽位只认 1、2、3，输入其他数字会提示重新输入。输入 `saves` 会列出三个槽位，显示对应文件是 `saved` 还是 `empty`。
 
 ### 战斗
 

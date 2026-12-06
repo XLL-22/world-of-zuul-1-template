@@ -255,4 +255,18 @@ public class GameTest
         assertEquals("outside the main entrance of the university",
                      game.getCurrentRoom().getShortDescription());
     }
+
+    @Test
+    public void testSaveSlotStatus()
+    {
+        Game game = newGame();
+        assertFalse(game.hasSaveInSlot("1"));
+        assertFalse(game.hasSaveInSlot("2"));
+
+        game.saveGame(new Command("save", "2"));
+
+        assertTrue(game.hasSaveInSlot("2"));
+        assertFalse(game.hasSaveInSlot("1"));
+        assertFalse(game.hasSaveInSlot("9"));
+    }
 }

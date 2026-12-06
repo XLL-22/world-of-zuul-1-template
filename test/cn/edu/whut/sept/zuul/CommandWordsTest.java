@@ -20,6 +20,9 @@ public class CommandWordsTest
         assertTrue(words.isCommand("take"));
         assertTrue(words.isCommand("drop"));
         assertTrue(words.isCommand("back"));
+        assertTrue(words.isCommand("save"));
+        assertTrue(words.isCommand("load"));
+        assertTrue(words.isCommand("saves"));
     }
 
     @Test

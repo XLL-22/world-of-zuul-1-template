@@ -106,7 +106,7 @@ if (cmd != null) {
 
 课程说明写的是"包括但不限于"，README 也说可以自己设计功能，所以后面又加了几项。
 
-**存档读档和槽位。** 用 Java 的序列化做的。Item、Room、Player 都 implements Serializable，另建了个 GameState 把当前房间、上个房间、玩家、是否通关打包。后来按 IDEA.md 里的想法改成三个槽位：save 后面跟 1、2、3，分别写 gamestate1.ser、gamestate2.ser、gamestate3.ser；load 后面跟同样的数字读对应文件。不带参数时还是用槽位 1，算是兼容最早的写法。槽位写错会提示 "Use save 1, save 2 or save 3."，不会生成乱七八糟的文件。这些 .ser 文件都加进 .gitignore 了，不会传上去。测试里分别存了起点和教室两个状态，再 load 回来，房间和步数都对，三个槽位不会互相覆盖。
+**存档读档和槽位。** 用 Java 的序列化做的。Item、Room、Player 都 implements Serializable，另建了个 GameState 把当前房间、上个房间、玩家、是否通关打包。后来按 IDEA.md 里的想法改成三个槽位：save 后面跟 1、2、3，分别写 gamestate1.ser、gamestate2.ser、gamestate3.ser；load 后面跟同样的数字读对应文件。不带参数时还是用槽位 1，算是兼容最早的写法。槽位写错会提示 "Use save 1, save 2 or save 3."，不会生成乱七八糟的文件。这些 .ser 文件都加进 .gitignore 了，不会传上去。后来又加了 saves 命令，用 File.exists() 判断每个槽位有没有存档，输出 saved 或 empty，省得每次去文件夹里找。测试里分别存了起点和教室两个状态，再 load 回来，房间和步数都对，三个槽位不会互相覆盖。
 
 **任务目标。** 给游戏加了个通关条件，集齐 map、book、key 三件就算赢。take 完检查一遍，齐了就打一段恭喜的话。goal 命令能看到每件的状态和进度。通关标志也存进档了，读档不会丢。试的时候按顺序把三件捡齐，提示正常弹出来，goal 显示 3/3。
 
@@ -118,7 +118,7 @@ if (cmd != null) {
 
 README 要求写单元测试。项目里没有 Maven 也没有 Gradle，我没去搭那套东西，直接下了个 junit-platform-console-standalone 的 jar，写个 run-tests.bat 一键编译运行，这样简单点。
 
-一开始写了四个测试类，一共 11 个方法。Item 测属性和描述。Room 测出口、物品增删。Player 测捡东西、重量、超重、换房间。CommandWords 测合法和非法的命令字。后来 GameTest 又补了移动、物品加分、进入条件、计步、存档槽位读写和非法槽位校验；战斗补了 MonsterTest，RoomTest 和 PlayerTest 加了怪物显示、受伤恢复的用例；做图形界面时又补了 ParserTest，测 parseLine 的两词、单词和未知命令。高级 back 加了连续回退和读档恢复历史的用例。现在一共 36 个方法。run-tests.bat 接了 JaCoCo，跑完会生成 coverage-report/index.html。行覆盖率大概 57.1%，SwingGui 没有放进 JUnit 跑，Game 里也还有不少交互分支没测。
+一开始写了四个测试类，一共 11 个方法。Item 测属性和描述。Room 测出口、物品增删。Player 测捡东西、重量、超重、换房间。CommandWords 测合法和非法的命令字。后来 GameTest 又补了移动、物品加分、进入条件、计步、存档槽位读写和非法槽位校验；战斗补了 MonsterTest，RoomTest 和 PlayerTest 加了怪物显示、受伤恢复的用例；做图形界面时又补了 ParserTest，测 parseLine 的两词、单词和未知命令。高级 back 加了连续回退和读档恢复历史的用例；saves 加了槽位状态判断，CommandWordsTest 也补了 saves 的合法命令检查。现在一共 37 个方法。run-tests.bat 接了 JaCoCo，跑完会生成 coverage-report/index.html。行覆盖率大概 56.7%，SwingGui 没有放进 JUnit 跑，Game 里也还有不少交互分支没测。
 
 [run-tests.bat](run-tests.bat) 在根目录，双击就能跑。
 
