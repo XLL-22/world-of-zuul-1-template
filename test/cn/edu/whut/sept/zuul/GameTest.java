@@ -1,6 +1,8 @@
 package cn.edu.whut.sept.zuul;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import java.io.File;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -14,6 +16,18 @@ public class GameTest
         Game game = new Game();
         game.disableEvents();
         return game;
+    }
+
+    @AfterEach
+    public void cleanSaveFiles()
+    {
+        String[] fileNames = {"gamestate1.ser", "gamestate2.ser", "gamestate3.ser", "gamestate9.ser"};
+        for(String fileName : fileNames) {
+            File file = new File(fileName);
+            if(file.exists()) {
+                file.delete();
+            }
+        }
     }
 
     @Test
@@ -73,5 +87,52 @@ public class GameTest
         game.goRoom(new Command("go", "east"));
         game.goRoom(new Command("go", "west"));
         assertEquals(2, game.getSteps());
+    }
+
+    @Test
+    public void testSaveAndLoadSelectedSlot()
+    {
+        Game game = newGame();
+        game.goRoom(new Command("go", "east"));
+        assertEquals("in a lecture theater", game.getCurrentRoom().getShortDescription());
+        assertEquals(1, game.getSteps());
+
+        game.saveGame(new Command("save", "2"));
+        game.goRoom(new Command("go", "west"));
+        assertEquals("outside the main entrance of the university",
+                     game.getCurrentRoom().getShortDescription());
+
+        game.loadGame(new Command("load", "2"));
+        assertEquals("in a lecture theater", game.getCurrentRoom().getShortDescription());
+        assertEquals(1, game.getSteps());
+    }
+
+    @Test
+    public void testDifferentSaveSlotsKeepDifferentStates()
+    {
+        Game game = newGame();
+        game.takeItem(new Command("take", "map"));
+        game.saveGame(new Command("save", "1"));
+
+        game.goRoom(new Command("go", "east"));
+        game.saveGame(new Command("save", "2"));
+
+        game.loadGame(new Command("load", "1"));
+        assertEquals("outside the main entrance of the university",
+                     game.getCurrentRoom().getShortDescription());
+        assertEquals(0, game.getSteps());
+
+        game.loadGame(new Command("load", "2"));
+        assertEquals("in a lecture theater", game.getCurrentRoom().getShortDescription());
+        assertEquals(1, game.getSteps());
+        assertNotNull(game.getPlayer().getItem("map"));
+    }
+
+    @Test
+    public void testInvalidSaveSlotCreatesNoFile()
+    {
+        Game game = newGame();
+        game.saveGame(new Command("save", "9"));
+        assertFalse(new File("gamestate9.ser").exists());
     }
 }

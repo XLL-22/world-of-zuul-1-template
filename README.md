@@ -97,7 +97,7 @@ java -cp out cn.edu.whut.sept.zuul.Main
 | `back` | 回到上一个房间 |
 | `whereami` | 显示当前位置 |
 | `goal` | 查看任务目标和进度 |
-| `save` / `load` | 存档 / 读档（保存在 gamestate.ser） |
+| `save [1-3]` / `load [1-3]` | 存档 / 读档，三个槽位；不带参数时默认槽位 1 |
 | `dance` / `sing` | 彩蛋命令 |
 | `quit` | 退出游戏 |
 
@@ -120,7 +120,7 @@ java -cp out cn.edu.whut.sept.zuul.Main
 
 脚本会编译主代码和测试代码，跑 JUnit 5 的全部测试，然后用 JaCoCo 生成覆盖率报告。测试用的是 `lib` 目录下的 standalone jar，不需要 Maven/Gradle。
 
-测试运行结果：17 个测试全部通过。JaCoCo 覆盖率约 67% 的行（核心类 Item、Room、Player、ConfigLoader 覆盖较全，Game 类里一些交互方法和存档方法未单独测试）。详细的 HTML 报告在 `coverage-report/index.html`（本地生成，不提交到仓库）。
+测试运行结果：20 个测试全部通过。JaCoCo 行覆盖率约 55%。Item、Room、Player、ConfigLoader 和 GameState 覆盖得比较全，这次也补了存档槽位的读写测试；Game 类里还有 help、部分交互方法和一些分支没逐个测到，所以比例比上一版低了一些。详细的 HTML 报告在 `coverage-report/index.html`（本地生成，不提交到仓库）。
 
 ### 项目结构
 
@@ -139,4 +139,8 @@ logging.properties           日志配置
 ### 日志
 
 关键事件（配置加载、存档读档、通关、错误）会通过 `java.util.logging` 记录到 `game.log` 文件，不影响游戏的控制台输出。日志格式在 `logging.properties` 里配置。
+
+### 存档槽位
+
+存档分成三个槽位：`save 1` 写到 `gamestate1.ser`，`save 2` 写到 `gamestate2.ser`，`save 3` 写到 `gamestate3.ser`。读档用对应的 `load 1`、`load 2`、`load 3`。直接输入 `save` 或 `load` 仍然可以用，默认走槽位 1。槽位只认 1、2、3，输入其他数字会提示重新输入。
 

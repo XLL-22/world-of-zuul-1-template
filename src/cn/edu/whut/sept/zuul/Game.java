@@ -21,7 +21,6 @@ import java.io.FileInputStream;
 import java.io.ObjectOutputStream;
 import java.io.ObjectInputStream;
 import java.io.FileOutputStream;
-import java.io.FileInputStream;
 import java.io.IOException;
 
 public class Game
@@ -37,7 +36,10 @@ public class Game
         }
     }
 
-    private static final String SAVE_FILE = "gamestate.ser";
+    private static final String DEFAULT_SAVE_SLOT = "1";
+    private static final String SAVE_FILE_PREFIX = "gamestate";
+    private static final String SAVE_FILE_SUFFIX = ".ser";
+    private static final String[] SAVE_SLOTS = {"1", "2", "3"};
     private static final String[] TARGET_ITEMS = {"map", "book", "key"};
 
     private Parser parser;
@@ -184,6 +186,7 @@ public class Game
         System.out.println();
         System.out.println("Your command words are:");
         parser.showCommands();
+        System.out.println("Save and load support three slots: save 1, save 2, save 3.");
     }
 
     /**
@@ -406,44 +409,96 @@ public class Game
     }
 
     /**
-     * 执行save指令，将当前游戏状态序列化保存到文件。
+     * 根据槽位编号得到存档文件名，只接受 1、2、3。
+     * @param slot 槽位编号
+     * @return 对应的存档文件名，槽位不合法时返回 null
+     */
+    private static String getSaveFileName(String slot)
+    {
+        for(String validSlot : SAVE_SLOTS) {
+            if(validSlot.equals(slot)) {
+                return SAVE_FILE_PREFIX + slot + SAVE_FILE_SUFFIX;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 保存到默认槽位 1，保留旧的无参数调用方式。
      */
     public void saveGame()
     {
-        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(SAVE_FILE))) {
+        saveGame(new Command("save", DEFAULT_SAVE_SLOT));
+    }
+
+    /**
+     * 执行save指令，把当前状态保存到指定槽位。不带参数时使用槽位 1。
+     * @param command 玩家输入的 save 命令，第二个单词是槽位编号
+     */
+    public void saveGame(Command command)
+    {
+        String slot = command != null && command.hasSecondWord()
+                    ? command.getSecondWord().trim() : DEFAULT_SAVE_SLOT;
+        String fileName = getSaveFileName(slot);
+        if(fileName == null) {
+            LOGGER.warning("Invalid save slot: " + slot);
+            System.out.println("Use save 1, save 2 or save 3.");
+            return;
+        }
+
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(fileName))) {
             GameState state = new GameState(currentRoom, previousRoom, player, gameWon, score, steps);
             oos.writeObject(state);
-            LOGGER.info("Game saved. Room=" + currentRoom.getShortDescription()
+            LOGGER.info("Game saved to slot " + slot + ". Room=" + currentRoom.getShortDescription()
                         + ", score=" + score + ", steps=" + steps);
-            System.out.println("Game saved to " + SAVE_FILE + ".");
+            System.out.println("Game saved to slot " + slot + " (" + fileName + ").");
         }
         catch (IOException e) {
-            LOGGER.warning("Failed to save game: " + e.getMessage());
+            LOGGER.warning("Failed to save game to slot " + slot + ": " + e.getMessage());
             System.out.println("Failed to save game: " + e.getMessage());
         }
     }
 
     /**
-     * 执行load指令，从文件反序列化恢复游戏状态。
+     * 从默认槽位 1 读档，保留旧的无参数调用方式。
      */
     public void loadGame()
     {
-        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(SAVE_FILE))) {
+        loadGame(new Command("load", DEFAULT_SAVE_SLOT));
+    }
+
+    /**
+     * 执行load指令，从指定槽位恢复状态。不带参数时使用槽位 1。
+     * @param command 玩家输入的 load 命令，第二个单词是槽位编号
+     */
+    public void loadGame(Command command)
+    {
+        String slot = command != null && command.hasSecondWord()
+                    ? command.getSecondWord().trim() : DEFAULT_SAVE_SLOT;
+        String fileName = getSaveFileName(slot);
+        if(fileName == null) {
+            LOGGER.warning("Invalid load slot: " + slot);
+            System.out.println("Use load 1, load 2 or load 3.");
+            return;
+        }
+
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(fileName))) {
             GameState state = (GameState) ois.readObject();
             currentRoom = state.getCurrentRoom();
-            previousRoom = state.getPreviousRoom();
             player = state.getPlayer();
+            player.setCurrentRoom(currentRoom);
+            previousRoom = state.getPreviousRoom();
             gameWon = state.isGameWon();
             score = state.getScore();
             steps = state.getSteps();
-            LOGGER.info("Game loaded. Room=" + currentRoom.getShortDescription()
+            LOGGER.info("Game loaded from slot " + slot + ". Room=" + currentRoom.getShortDescription()
                         + ", score=" + score + ", steps=" + steps);
-            System.out.println("Game loaded from " + SAVE_FILE + ".");
+            System.out.println("Game loaded from slot " + slot + " (" + fileName + ").");
             System.out.println(currentRoom.getLongDescription());
         }
         catch (IOException | ClassNotFoundException e) {
-            LOGGER.warning("Failed to load game: " + e.getMessage());
-            System.out.println("No saved game found or failed to load: " + e.getMessage());
+            LOGGER.warning("Failed to load game from slot " + slot + ": " + e.getMessage());
+            System.out.println("No saved game in slot " + slot + " or failed to load: " + e.getMessage());
         }
     }
 
