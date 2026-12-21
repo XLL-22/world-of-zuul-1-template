@@ -1,25 +1,22 @@
 # 后续安排
 
-这个文件只记录接下来要做什么，方便后面接着做的时候不用重新找。
+这份文件记录项目收尾状态和常用命令。
 
 ## 当前状态
 
-- 当前分支：`dev`
-- 写这份文件时，本地 `dev` 和远端 `origin/dev` 已同步
-- 写这份文件时，`dev` 最新提交是 `cc64eab feat: GUI 增加常用命令按钮`
-- 提交这份文件后，`dev` 会多一条文档提交，具体提交号看 `git log`
-- `master` 停在：`4648eed feat: 增加简单战斗系统`
-- `master` 暂时不动，后面所有改动都只在 `dev` 上做
+- 本次修改前，本地 `dev`、`origin/dev`、`master`、`origin/master` 都在 `6e51460`
+- 这次修改会再加一条文档提交，然后把 `dev` 合并到 `master` 并推送
+- `dev` 保留，不删除
+- 功能开发已经结束，不再加新功能，除非明确要求
 
 ## 固定规矩
 
-1. 只在 `dev` 上开发。
-2. 不切换到 `master` 做合并。
-3. 不执行 `git push origin master`。
-4. 不删除 `dev` 分支。
-5. 每次改完后先跑测试，测试过了再推 `dev`。
-6. 每次给我命令时，不加 `cd`，默认已经在项目目录里。
-7. 每次先说明这一步做了什么，再给 PowerShell 里可以直接复制的命令。
+1. 日常开发只在 `dev` 上做。
+2. 需要更新主线时，用 `master` 合并 `dev`，再推送 `master`。
+3. 不删除 `dev` 分支。
+4. 每次改完后先跑测试，测试过了再推。
+5. 命令里不加 `cd`，默认已经在项目目录里。
+6. 每次先说明这一步做了什么，再给 PowerShell 里可以直接复制的命令。
 
 ## 已经做完的内容
 
@@ -113,9 +110,9 @@ git log --oneline --decorate -n 5
 
 保持现状：
 
-- `dev` 是最新开发分支
-- `master` 不动
+- `dev` 和 `master` 保持同步
 - 不再继续加新功能，除非明确说要加
+- 如果以后在 `dev` 上继续修改，确认无误后再合并到 `master`
 
 ## 打开图形界面
 
@@ -140,14 +137,29 @@ git status -sb
 git log --oneline --decorate -n 5
 ```
 
-## 不安排的操作
+## 同步主线
 
-这些先不做：
+确认 `dev` 测试通过后，再把最新内容合到 `master`：
 
 ```powershell
+git switch dev
+git status -sb
+.\run-tests.bat
+if ($LASTEXITCODE -ne 0) { throw "测试失败，先别 push" }
+git push origin dev
 git switch master
 git merge dev
 git push origin master
+git switch dev
+git status -sb
+git log --oneline --decorate -n 5
+```
+
+## 不安排的操作
+
+这些不做：
+
+```powershell
 git branch -d dev
 git push origin --delete dev
 ```
