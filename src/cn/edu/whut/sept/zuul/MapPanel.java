@@ -5,19 +5,23 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Polygon;
 import java.awt.RenderingHints;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Properties;
 
 /**
- * 用 Java2D 画出来的校园地图面板。
- * 房间方块、出口连线、当前房间高亮和物品/怪物标记都从 gameconfig.properties 读取。
+ * 用 Java2D 画出来的 2.5D 等距校园地图。
+ * 房间画成带侧墙的斜视角地板，出口是连线，当前房间高亮并显示玩家位置。
+ * 房间坐标和标记都从 gameconfig.properties 读取。
  *
  * @author XLL-22
  * @version 1.0
@@ -25,8 +29,15 @@ import java.util.Properties;
 public class MapPanel extends JPanel
 {
     private static final String CONFIG_FILE = "gameconfig.properties";
-    private static final int BOX_WIDTH = 92;
-    private static final int BOX_HEIGHT = 34;
+
+    private static final double ORIGIN_X = 320;
+    private static final double ORIGIN_Y = 25;
+    private static final double SCALE_X = 0.8;
+    private static final double SCALE_Y = 0.42;
+
+    private static final int HALF_WIDTH = 54;
+    private static final int HALF_HEIGHT = 27;
+    private static final int WALL_DEPTH = 16;
 
     private final Properties props = new Properties();
     private final ArrayList<String> roomNames = new ArrayList<>();
@@ -95,7 +106,7 @@ public class MapPanel extends JPanel
     }
 
     /**
-     * 设置当前房间，地图会重画高亮和标记。
+     * 设置当前房间，地图会重画高亮和玩家位置。
      * @param room 当前房间对象
      */
     public void setCurrentRoom(Room room)
@@ -134,7 +145,7 @@ public class MapPanel extends JPanel
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14));
         g2.setColor(new Color(40, 55, 70));
-        g2.drawString("Campus Map", 18, 24);
+        g2.drawString("Campus Map - 2.5D", 18, 24);
 
         drawExits(g2);
         drawRooms(g2);
@@ -142,7 +153,19 @@ public class MapPanel extends JPanel
     }
 
     /**
-     * 画房间之间的出口连线。
+     * 把配置坐标投影成等距屏幕坐标。
+     * @param node 房间节点
+     * @return 屏幕坐标
+     */
+    private ScreenPoint project(RoomNode node)
+    {
+        int sx = (int) Math.round(ORIGIN_X + (node.x - node.y) * SCALE_X);
+        int sy = (int) Math.round(ORIGIN_Y + (node.x + node.y) * SCALE_Y);
+        return new ScreenPoint(sx, sy);
+    }
+
+    /**
+     * 画房间之间的出口通道。
      * @param g2 绘图对象
      */
     private void drawExits(Graphics2D g2)
@@ -160,70 +183,119 @@ public class MapPanel extends JPanel
                 if(to == null) {
                     continue;
                 }
-                g2.drawLine(from.x, from.y, to.x, to.y);
+                ScreenPoint a = project(from);
+                ScreenPoint b = project(to);
+                g2.drawLine(a.x, a.y, b.x, b.y);
             }
         }
     }
 
     /**
-     * 画每个房间的方块和标记。
+     * 按从远到近的顺序画房间，避免侧墙盖住前面的地板。
      * @param g2 绘图对象
      */
     private void drawRooms(Graphics2D g2)
     {
-        for(String name : roomNames) {
-            RoomNode node = nodes.get(name);
-            boolean isCurrent = name.equals(currentRoomName);
+        ArrayList<RoomNode> ordered = new ArrayList<>(nodes.values());
+        ordered.sort(Comparator.comparingInt(node -> project(node).y));
 
-            if(isCurrent) {
-                g2.setColor(new Color(255, 214, 102));
-            }
-            else {
-                g2.setColor(new Color(225, 235, 245));
-            }
-
-            g2.fillRoundRect(node.x - BOX_WIDTH / 2, node.y - BOX_HEIGHT / 2,
-                             BOX_WIDTH, BOX_HEIGHT, 10, 10);
-
-            if(isCurrent) {
-                g2.setColor(new Color(200, 120, 0));
-                g2.setStroke(new BasicStroke(3f));
-            }
-            else {
-                g2.setColor(new Color(85, 105, 125));
-                g2.setStroke(new BasicStroke(1.5f));
-            }
-            g2.drawRoundRect(node.x - BOX_WIDTH / 2, node.y - BOX_HEIGHT / 2,
-                             BOX_WIDTH, BOX_HEIGHT, 10, 10);
-
-            g2.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 12));
-            g2.setColor(new Color(35, 45, 55));
-            g2.drawString(node.name, node.x - BOX_WIDTH / 2 + 8, node.y + 4);
-
-            if(node.required != null) {
-                g2.setColor(new Color(140, 85, 20));
-                g2.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 10));
-                g2.drawString("L", node.x + BOX_WIDTH / 2 - 14, node.y - BOX_HEIGHT / 2 + 12);
-            }
-
-            boolean showMonster = node.hasMonster;
-            boolean showItems = node.hasItems;
-            if(isCurrent && currentRoom != null) {
-                Monster monster = currentRoom.getMonster();
-                showMonster = monster != null && monster.isAlive();
-                showItems = !currentRoom.getItemNames().isEmpty();
-            }
-
-            if(showMonster) {
-                g2.setColor(new Color(205, 70, 70));
-                g2.fillOval(node.x - BOX_WIDTH / 2 + 7, node.y - BOX_HEIGHT / 2 + 6, 8, 8);
-            }
-
-            if(showItems) {
-                g2.setColor(new Color(60, 130, 210));
-                g2.fillOval(node.x + BOX_WIDTH / 2 - 15, node.y + BOX_HEIGHT / 2 - 14, 8, 8);
-            }
+        for(RoomNode node : ordered) {
+            drawRoomTile(g2, node);
         }
+    }
+
+    /**
+     * 画一个带侧墙的等距房间块。
+     * @param g2 绘图对象
+     * @param node 房间节点
+     */
+    private void drawRoomTile(Graphics2D g2, RoomNode node)
+    {
+        ScreenPoint p = project(node);
+        boolean isCurrent = node.name.equals(currentRoomName);
+
+        Color wallLeft = isCurrent ? new Color(214, 150, 45) : new Color(168, 182, 196);
+        Color wallRight = isCurrent ? new Color(190, 125, 30) : new Color(145, 160, 176);
+        Color floor = isCurrent ? new Color(255, 214, 102) : new Color(225, 235, 245);
+
+        int[] leftX = {p.x - HALF_WIDTH, p.x, p.x, p.x - HALF_WIDTH};
+        int[] leftY = {p.y, p.y + HALF_HEIGHT, p.y + HALF_HEIGHT + WALL_DEPTH, p.y + WALL_DEPTH};
+        int[] rightX = {p.x, p.x + HALF_WIDTH, p.x + HALF_WIDTH, p.x};
+        int[] rightY = {p.y + HALF_HEIGHT, p.y, p.y + WALL_DEPTH, p.y + HALF_HEIGHT + WALL_DEPTH};
+
+        drawPolygon(g2, leftX, leftY, wallLeft, new Color(100, 115, 130));
+        drawPolygon(g2, rightX, rightY, wallRight, new Color(100, 115, 130));
+
+        int[] floorX = {p.x, p.x + HALF_WIDTH, p.x, p.x - HALF_WIDTH};
+        int[] floorY = {p.y - HALF_HEIGHT, p.y, p.y + HALF_HEIGHT, p.y};
+        drawPolygon(g2, floorX, floorY, floor,
+                    isCurrent ? new Color(190, 110, 0) : new Color(85, 105, 125));
+
+        Font font = new Font(Font.SANS_SERIF, Font.BOLD, 11);
+        g2.setFont(font);
+        FontMetrics metrics = g2.getFontMetrics(font);
+        g2.setColor(new Color(35, 45, 55));
+        g2.drawString(node.name, p.x - metrics.stringWidth(node.name) / 2, p.y + 4);
+
+        if(node.required != null) {
+            g2.setColor(new Color(140, 85, 20));
+            g2.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 10));
+            g2.drawString("L", p.x + HALF_WIDTH - 14, p.y - 8);
+        }
+
+        boolean showMonster = node.hasMonster;
+        boolean showItems = node.hasItems;
+        if(isCurrent && currentRoom != null) {
+            Monster monster = currentRoom.getMonster();
+            showMonster = monster != null && monster.isAlive();
+            showItems = !currentRoom.getItemNames().isEmpty();
+        }
+
+        if(showMonster) {
+            g2.setColor(new Color(205, 70, 70));
+            g2.fillOval(p.x - HALF_WIDTH + 8, p.y - 4, 9, 9);
+        }
+
+        if(showItems) {
+            g2.setColor(new Color(60, 130, 210));
+            g2.fillOval(p.x + HALF_WIDTH - 17, p.y - 4, 9, 9);
+        }
+
+        if(isCurrent) {
+            drawPlayer(g2, p.x, p.y - HALF_HEIGHT + 6);
+        }
+    }
+
+    /**
+     * 画当前房间里的玩家标记。
+     * @param g2 绘图对象
+     * @param x 玩家横坐标
+     * @param y 玩家纵坐标
+     */
+    private void drawPlayer(Graphics2D g2, int x, int y)
+    {
+        g2.setColor(new Color(35, 90, 170));
+        g2.fillOval(x - 5, y - 10, 10, 10);
+        g2.setStroke(new BasicStroke(3f));
+        g2.drawLine(x, y, x, y + 10);
+        g2.setStroke(new BasicStroke(1f));
+    }
+
+    /**
+     * 画多边形并填色。
+     * @param g2 绘图对象
+     * @param xs 横坐标数组
+     * @param ys 纵坐标数组
+     * @param fill 填充颜色
+     * @param border 边框颜色
+     */
+    private void drawPolygon(Graphics2D g2, int[] xs, int[] ys, Color fill, Color border)
+    {
+        Polygon polygon = new Polygon(xs, ys, xs.length);
+        g2.setColor(fill);
+        g2.fillPolygon(polygon);
+        g2.setColor(border);
+        g2.drawPolygon(polygon);
     }
 
     /**
@@ -234,8 +306,23 @@ public class MapPanel extends JPanel
     {
         g2.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 11));
         g2.setColor(new Color(90, 100, 110));
-        g2.drawString("Yellow = current room   Red = monster   Blue = items   L = needs item",
+        g2.drawString("Yellow = current room   Blue figure = you   Red = monster   Blue dot = items   L = needs item",
                       18, getHeight() - 12);
+    }
+
+    /**
+     * 屏幕坐标。
+     */
+    private static class ScreenPoint
+    {
+        final int x;
+        final int y;
+
+        ScreenPoint(int x, int y)
+        {
+            this.x = x;
+            this.y = y;
+        }
     }
 
     /**
