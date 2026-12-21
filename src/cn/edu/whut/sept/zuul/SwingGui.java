@@ -7,6 +7,7 @@ import javax.swing.JFrame;
 import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JSplitPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
@@ -33,6 +34,7 @@ public class SwingGui
     private static final String[] SLOT_VALUES = {"1", "2", "3"};
 
     private final Game game;
+    private final MapPanel mapPanel;
     private final JTextArea outputArea;
     private final JTextField inputField;
     private final JButton sendButton;
@@ -67,7 +69,9 @@ public class SwingGui
         game = new Game();
         originalOut = System.out;
 
-        outputArea = new JTextArea(18, 58);
+        mapPanel = new MapPanel();
+
+        outputArea = new JTextArea(14, 58);
         outputArea.setEditable(false);
         outputArea.setLineWrap(true);
         outputArea.setWrapStyleWord(true);
@@ -94,7 +98,11 @@ public class SwingGui
         frame.setLayout(new BorderLayout());
 
         JPanel mainPanel = new JPanel(new BorderLayout());
-        mainPanel.add(new JScrollPane(outputArea), BorderLayout.CENTER);
+        JSplitPane centerSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT,
+                                                mapPanel, new JScrollPane(outputArea));
+        centerSplit.setResizeWeight(0.45);
+        centerSplit.setDividerLocation(380);
+        mainPanel.add(centerSplit, BorderLayout.CENTER);
 
         JPanel inputPanel = new JPanel(new BorderLayout());
         inputPanel.add(inputField, BorderLayout.CENTER);
@@ -220,6 +228,8 @@ public class SwingGui
 
         Room room = game.getCurrentRoom();
         Player player = game.getPlayer();
+
+        mapPanel.setCurrentRoom(room);
 
         infoModel.addElement("Room: " + room.getShortDescription());
         infoModel.addElement("Health: " + player.getHealth() + "/" + player.getMaxHealth());
