@@ -1,131 +1,127 @@
-# 软件工程实践一 报告
+# 软件工程实践（一）报告
 
-## 一、样例工程的结构
+## 1  任务概述
 
-刚把工程 clone 下来的时候，里面就 6 个 Java 类，全在 `cn.edu.whut.sept.zuul` 包底下。跑起来是个文本冒险游戏，玩家在几个房间之间走，命令只有 go、quit、help 三个，挺简陋的。
+这次实践的任务对象是课程给的样例工程 world-of-zuul，一个很简单的文本冒险游戏。刚 clone 下来的时候只有 6 个 Java 类，全在 `cn.edu.whut.sept.zuul` 包底下，跑起来只能在几个房间之间走来走去，命令只有 go、quit、help 三个。
 
-先说清楚几个类的分工。Main 是入口，就干一件事，new 一个 Game 然后调 play()。Game 是主控，创建房间、连出口、读命令、执行命令都归它管。Parser 负责解析输入，读一行字拆成命令字和参数，拿命令字去 CommandWords 里核对，合法才生成 Command。Room 是房间，出口用 HashMap 存，方向字符串映射到相邻房间。Command 就是一条命令的封装，存命令字和第二个单词。
+任务本身分成四块：读代码并标注、改进一处设计、扩充若干功能、写单元测试，另外全程用 Git 维护版本，最后交一份报告。课程希望借这个过程把几件事串起来：看懂别人写的代码、明白代码改动会给质量带来什么影响、学会用 Javadoc 做注释、用 Git 管住自己的版本，以及用 Markdown 把东西写清楚。
 
-它们的关系大概是这样：
+我按这个顺序往下做，先标注再重构，然后一项一项加功能，每改完一轮就跑测试、提交，最后把图形界面和地图补上。下面按模板的几节把过程记下来。
 
-```mermaid
-classDiagram
-    class Main {
-        +main(String[] args) void
-    }
-    class Game {
-        -Parser parser
-        -Room currentRoom
-        +Game()
-        +play() void
-        -createRooms() void
-        -processCommand(Command) boolean
-        -goRoom(Command) void
-    }
-    class Parser {
-        -CommandWords commands
-        +getCommand() Command
-        +showCommands() void
-    }
-    class CommandWords {
-        -String[] validCommands
-        +isCommand(String) boolean
-        +showAll() void
-    }
-    class Command {
-        -String commandWord
-        -String secondWord
-        +isUnknown() boolean
-    }
-    class Room {
-        -String description
-        -HashMap~String, Room~ exits
-        +setExit(String, Room) void
-        +getLongDescription() String
-        +getExit(String) Room
-    }
-    Main --> Game
-    Game --> Parser
-    Game --> Room
-    Parser --> CommandWords
-    Parser ..> Command
-```
+## 2  任务分析
 
-这里有个细节值得提一下。Room 已经用 HashMap 管出口了，不是教材里最早那种 northExit、eastExit 四个独立字段的写法。也就是说模板本身已经改过一轮，加新方向只要调 setExit 就行。这个设计我觉得没问题，后面就留着没动。
+### 2.1  样例工程的结构
 
-## 二、加注释
+先把原始代码理了一遍。Main 是入口，只干一件事，new 一个 Game 再调 play()。Game 是主控，建房间、连出口、读命令、执行命令都归它管。Parser 负责把输入的一行字拆成命令字和参数，拿命令字去 CommandWords 里核对，合法才生成 Command。Room 存房间描述和出口，出口用 HashMap 按方向字符串映射到相邻房间。Command 就是一条命令的封装，存命令字和第二个单词。
 
-Game 类本来就有 Javadoc，类说明、作者版本、方法上的 @param @return 都挺全。README 里说"可参考 Game 类的标注样例"，意思就是照着这个补其他的。我给 Main、Room、Parser、Command、CommandWords 五个类都补了：类上面一段说明，方法上面写参数和返回值。后来新加的类也按这个格式写。
+几个类的关系大致是：Main 指向 Game，Game 分别依赖 Parser 和 Room，Parser 依赖 CommandWords 并生成 Command。这里有个细节，Room 已经用 HashMap 管出口了，不是教材最早那种 northExit、eastExit 四个独立字段的写法，说明模板本身已经改过一轮，加新方向只要调 setExit 就行，这个设计我就留着没动。
 
-只加注释，没碰逻辑。加完编译跑了一遍，help、go east、quit 都正常，才提交。
+### 2.2  工作重点与技术方案
 
-## 三、processCommand 那个问题
+重点其实是两块，一块是重构，一块是扩充。
 
-README 专门点名了 processCommand。原来的写法是一串 if-else：
+重构针对的是 Game 里的 `processCommand()`。原来是一串 if-else，三个命令还不显眼，但后面要加 look、back、items、take、drop、save、load、goal 这些，每加一个就得回来塞一个分支，方法会越胀越长，而且加新功能要动老代码。我的办法是改成命令模式：写一个 `GameCommand` 接口，里面一个 `execute` 方法，每条命令做一个类去实现它，Game 里放一个 HashMap 把命令字映射到命令对象。这样 `processCommand()` 只剩查表和调用，加新命令只要写一个新类、注册一行。原来的 printHelp、goRoom、quit 改成 public，不然命令类调不到。
 
-```java
-if (commandWord.equals("help")) { printHelp(); }
-else if (commandWord.equals("go")) { goRoom(command); }
-else if (commandWord.equals("quit")) { wantToQuit = quit(command); }
-```
+扩充分两批。第一批是课程提示里列的三项：物品与 look、Player 与 items/take/drop、高级 back。第二批是我自己加的，包括存档读档、任务目标、战斗、Swing 图形界面和图形地图。
 
-现在只有三个命令还不觉得怎样，但后面我要加 look、back、items、take、drop、save、load、goal 八个，每加一个就得回来塞一个 else if，方法越写越长。而且加新功能得改老代码，这点很别扭。
+### 2.3  工具与实施方案
 
-我改成命令模式。写了个 GameCommand 接口，里面一个 execute 方法，每个命令做一个类去实现它。Game 里放个 HashMap 做映射：
+环境是 JDK 19，不用 Maven 也不用 Gradle，直接 javac 编译。项目里没有构建工具，我下了个 `junit-platform-console-standalone` 的 jar 放在 `lib` 下，写了个 `run-tests.bat` 一键编译、跑测试、出覆盖率报告，比临时搭一套 Maven 省事。覆盖率用 JaCoCo，命令行版游戏逻辑和图形界面分开，GUI 不进 JUnit。版本管理用 Git，日常在 `dev` 上开发，确认没问题再合到 `master`。游戏世界里房间、出口、物品、NPC、怪物、地图坐标都抽到 `gameconfig.properties`，改内容不用改 Java 代码。
 
-```java
-commands.put("help", new HelpCommand());
-commands.put("go", new GoCommand());
-// ...
-```
+### 2.4  重难点
 
-processCommand 就剩查表和调用：
+难点一个是命令模式重构时怎么保证行为不变，另一个是存档要能跨版本兼容。再就是图形界面里把 `System.out` 临时接到文本区、关窗口再换回来，以及地图坐标怎么从配置读出来又能跟着当前房间动。这些都在实施过程中一个个解决了。
 
-```java
-GameCommand cmd = commands.get(commandWord);
-if (cmd != null) {
-    cmd.execute(this, command);
-}
-```
+## 3  开发计划
 
-这样加新命令只要写个新类、注册一行。后面连着加八个命令的时候确实省事，没再动过 processCommand。原来的 printHelp、goRoom、quit 改成 public 了，不然命令类调不到。
+整个项目按阶段推进，大致是下面这样：
 
-改完跑了一遍，输出和改之前一模一样。这个重构没改变程序行为，只是里面干净了。
+| 阶段 | 主要工作 | 用到的工具 |
+|---|---|---|
+| 一 | 读样例工程、画 UML、补 Javadoc 注释 | Markdown、Mermaid、JDK |
+| 二 | 把 `processCommand()` 重构成命令模式 | Git 分支、javac |
+| 三 | 实现物品、Player、back 三项扩充 | JUnit 5、Git |
+| 四 | 加存档、任务目标、战斗、配置驱动 | Java 序列化、properties |
+| 五 | 做 Swing 图形界面与 Java2D 图形地图 | Swing、Java2D |
+| 六 | 补单元测试、跑覆盖率、整理文档与版本 | JUnit 5、JaCoCo、Git |
 
-## 四、三项功能扩充
+管理上没什么复杂流程，就是每做完一块就提交一次，提交信息写清楚改了什么，测试过了再往主线上合。分支只留 `dev` 和 `master` 两条，`dev` 用来改，`master` 保持可运行的状态。文档跟着代码走，README 记怎么运行，REPORT 记怎么做的，IDEA 记还想加什么，NEXT_STEPS 记收尾状态，哪边改了另外几边一起对一遍。
 
-**物品和 look。** 新建 Item 类，三个属性：名字、描述、重量。Room 里加了个 HashMap 存物品，加了 addItem、getItem、removeItem。getLongDescription 现在会把房间里的东西也列出来。look 命令就是再打一遍当前房间的完整描述。我在五个房间各放了一件东西，测试的时候好歹有点东西可看。
+## 4  软件配置计划
 
-**Player 和 items/take/drop。** Player 存姓名、当前房间、携带的物品、负重上限 20。捡东西前先算总重，超了就不让捡。items 把房间里的和身上的一起打出来，带重量。take 和 drop 就是两个方向搬东西。
+编码上统一用 UTF-8，因为源码里有中文注释，编译命令固定带 `-encoding UTF-8`。注释照 Game 类的样例补 Javadoc，类上面写说明和作者版本，方法上面写 `@param`、`@return`，新加的类也按这个格式来。命名沿用 Java 常规，类名首字母大写，方法和字段小写驼峰，常量全大写，命令类统一叫 `XxxCommand`。
 
-这批改的时候出过一次岔子。我把 Game 里的 currentRoom 字段误删了，但十几个地方还在用，编译直接报了 12 个"找不到符号"。一看错误信息就知道是字段少了，补回去就好了。也算个教训，改字段声明的时候得看清楚。
+编译产物不进仓库，`out`、`test-out` 和 `coverage-report` 都写在忽略规则里，存档生成的 `.ser` 文件和 `game.log` 也一样，仓库里只放源码、测试、配置和文档。
 
-**back。** 最早加了个 previousRoom，走之前把老房间存下来，back 就回去，回完清空，所以只能退一步。后来 README 里提到的高级 back 也补上了：Game 里改用 ArrayList 当栈，每次成功移动把离开的房间压进去，back 就从栈顶弹出，重复输入可以沿着走过的路线一路退回起点。run 也跟着从栈里退一步，战斗失败或传送回起点时把历史清空。存档的 GameState 里加了 roomHistory，读档后还能继续 back；旧存档没有这个字段时会退回原来的单步记录。
+分支管理就是前面说的两条：`dev` 开发，`master` 主线，不删 `dev`。需要更新主线时把 `dev` 合进 `master` 再推送。提交信息用 `feat:`、`docs:` 这类前缀加一句具体说明，让人看历史就知道这次改了哪块，不写空泛的话。
 
-## 五、自己加的几项
+## 5  测试计划
 
-课程说明写的是"包括但不限于"，README 也说可以自己设计功能，所以后面又加了几项。
+测试用 JUnit 5，靠 `lib` 里的 standalone jar 直接跑，不引入构建工具。`run-tests.bat` 把编译主代码、编译测试、跑测试、生成 JaCoCo 报告串成一条命令，双击就能执行，测试不过就停下来不往后走。
 
-**存档读档和槽位。** 用 Java 的序列化做的。Item、Room、Player 都 implements Serializable，另建了个 GameState 把当前房间、上个房间、玩家、是否通关打包。后来按 IDEA.md 里的想法改成三个槽位：save 后面跟 1、2、3，分别写 gamestate1.ser、gamestate2.ser、gamestate3.ser；load 后面跟同样的数字读对应文件。不带参数时还是用槽位 1，算是兼容最早的写法。槽位写错会提示 "Use save 1, save 2 or save 3."，不会生成乱七八糟的文件。这些 .ser 文件都加进 .gitignore 了，不会传上去。后来又加了 saves 命令，用 File.exists() 判断每个槽位有没有存档，输出 saved 或 empty，省得每次去文件夹里找。测试里分别存了起点和教室两个状态，再 load 回来，房间和步数都对，三个槽位不会互相覆盖。
+测试覆盖的是能脱离界面单独跑的部分：Parser 的行解析和两词、单词、未知命令；Game 的移动、物品加分、进入条件、计步、存档槽位读写、非法槽位校验、连续 back、读档恢复历史、saves 槽位状态；Item、Room、Player 的属性和增删，Player 的超重与受伤恢复；Monster 的受击与存活；CommandWords 的合法命令检查。SwingGui 和 MapPanel 这类界面代码没有放进 JUnit，一是要起窗口不适合自动化，二是它们主要调已有的命令入口，所以覆盖率被这两个类拉低了一些。
 
-**任务目标。** 给游戏加了个通关条件，集齐 map、book、key 三件就算赢。take 完检查一遍，齐了就打一段恭喜的话。goal 命令能看到每件的状态和进度。通关标志也存进档了，读档不会丢。试的时候按顺序把三件捡齐，提示正常弹出来，goal 显示 3/3。
+现在一共 37 个测试方法，JaCoCo 行覆盖率约 44.4%。报告生成在 `coverage-report/index.html`，本地查看，不提交到仓库。
 
-**简单战斗。** 新增 Monster 类，怪物属性和房间一起放在配置文件里，格式是名字、生命值、伤害、奖励分。Room 里加了一个 monster 字段，getLongDescription 会把还活着的怪物显示出来。Player 加了 health 和 maxHealth，初始都是 20，受击后生命值不会小于 0。花园里放了一只 GuardDog，进去以后会提示 fight 或 run。怪物没解决前，go 和 back 都会被拦住，只能打或者跑。战斗逻辑写在 Game 里：玩家每次固定打 4 点，怪物没死才反击；打死怪物就移除它并加奖励分；玩家被打倒就回起点，生命值恢复满。new 了两个命令类 FightCommand 和 RunCommand，还是走原来的命令表，没有往 processCommand 里塞 if。
+## 6  实施情况
 
-**Swing 图形界面。** 新增 SwingGui 作为第二个入口，原来的 Main 不动，命令行还能照常用。窗口分三块：大文本区显示游戏输出，下面输入框提交命令，右侧是状态栏和方向按钮。方向按钮按当前房间的出口自动开关，状态栏显示房间、生命值、分数、步数、怪物和物品。后来又在输入框下面加了槽位选择框和 Save、Load、Saves 三个按钮，侧栏也显示三个槽位状态。方向按钮下面还加了 Fight 和 Run，只有当前房间有怪物时才亮起来。输入框和存档按钮之间又补了 Look、Back、Goal、Help 四个常用按钮。按钮没有另写逻辑，还是调用 Game.executeCommand("save 1")、Game.executeCommand("fight") 这类命令。为了不在 Game 里重写一套命令逻辑，只把 Parser 拆出 parseLine(String)，再让 Game 加了 executeCommand(String)；GUI 把输入框里的文字交给这个方法，剩下的还是走原来那张命令表。输出接到文本区是临时替换 System.out，关窗口时再换回来。后来又加了 MapPanel，用 Java2D 把地图真正画出来。最早是一张平面图，房间是圆角方块；后来改成了 2.5D 等距视角，房间变成带侧墙的菱形地板，按配置坐标投影到屏幕上，再按 y 坐标从远到近画，侧墙就不会盖住前面的房间。出口还是连线，当前房间用黄色高亮，上面站一个蓝色小人，红点是怪物，蓝点是物品，L 是需要钥匙或书才能进的房间。房间坐标放在配置文件的 .pos 项里，所以调地图布局不用改 Java 代码。
+### 6.1  代码标注与命令模式重构
 
-## 六、测试
+先给 Main、Room、Parser、Command、CommandWords 五个类补了 Javadoc，只加注释没动逻辑，编译跑通 help、go east、quit 之后才提交。然后按 2.2 说的把 `processCommand()` 改成命令模式，写接口、拆命令类、在 Game 里建映射表。改完跑了一遍，输出和改之前一致，行为没变，只是结构干净了。后面连着加八个命令的时候确实没再碰过 `processCommand()`。
 
-README 要求写单元测试。项目里没有 Maven 也没有 Gradle，我没去搭那套东西，直接下了个 junit-platform-console-standalone 的 jar，写个 run-tests.bat 一键编译运行，这样简单点。
+### 6.2  功能扩充
 
-一开始写了四个测试类，一共 11 个方法。Item 测属性和描述。Room 测出口、物品增删。Player 测捡东西、重量、超重、换房间。CommandWords 测合法和非法的命令字。后来 GameTest 又补了移动、物品加分、进入条件、计步、存档槽位读写和非法槽位校验；战斗补了 MonsterTest，RoomTest 和 PlayerTest 加了怪物显示、受伤恢复的用例；做图形界面时又补了 ParserTest，测 parseLine 的两词、单词和未知命令。高级 back 加了连续回退和读档恢复历史的用例；saves 加了槽位状态判断，CommandWordsTest 也补了 saves 的合法命令检查。现在一共 37 个方法。run-tests.bat 接了 JaCoCo，跑完会生成 coverage-report/index.html。行覆盖率大概 44.4%，SwingGui 和 MapPanel 没有放进 JUnit 跑，Game 里也还有不少交互分支没测。地图改成 2.5D 之后多了一批绘图方法，这些都没被测试覆盖，覆盖率比之前低了一点。
+**物品和 look。** 新建 Item 类，三个属性是名字、描述、重量。Room 里加 HashMap 存物品，补了 addItem、getItem、removeItem，`getLongDescription()` 现在会把房间里的东西一起列出来。look 命令就是再打一遍当前房间的完整描述。
 
-[run-tests.bat](run-tests.bat) 在根目录，双击就能跑。
+**Player 与 items/take/drop。** Player 存姓名、当前房间、携带物品、负重上限 20。捡东西前先算总重，超了不让捡。items 把房间里的和身上的一起打出来并带重量，take 和 drop 就是两个方向搬东西。
 
-## 七、回头看
+**back。** 最早用一个 previousRoom 存上个房间，只能退一步。后来改成用 ArrayList 当栈，每次成功移动把离开的房间压进去，back 从栈顶弹，重复输入可以沿走过的路线一路退回起点。run 也跟着从栈里退一步，战斗失败或传回起点时清空历史，存档的 GameState 里加了 roomHistory，读档后还能继续 back。
 
-做完整个流程，印象最深的其实不是加了哪些功能，是重构那一步带来的好处。当时花时间把 if-else 改成命令模式，后面每加一个命令都特别顺，写个类注册一行就完事。要是当时没改，后面八个命令塞进去，processCommand 会难看得没法看。
+**存档读档与槽位。** 用 Java 序列化实现，Item、Room、Player 都 implements Serializable，另建 GameState 打包当前房间、上个房间、玩家、历史、通关标志和分数步数。`save 1/2/3` 分别写 `gamestate1.ser` 到 `gamestate3.ser`，load 读对应文件，不带参数默认槽位 1，槽位写错会提示重新输入。又加了 `saves` 命令，用 `File.exists()` 判断每个槽位有没有存档，输出 saved 或 empty。
 
-测试也有用。改 Player 超重逻辑的时候，跑一遍测试就知道有没有把之前的东西弄坏，比手动一遍遍试游戏快多了。
+**任务目标。** 集齐 map、book、key 三件算通关，take 完检查一遍，齐了就提示。`goal` 命令能看到每件的状态和 3/3 的进度，通关标志存进档里，读档不会丢。任务还带了先后依赖：先捡 map 才能进图书馆，拿 book 才能进地下室，拿 key 才能进办公室，位置关系写在配置里。
 
-中间卡了两个地方，一个是前面说的误删字段，另一个是 push 的时候 Git 弹出登录框，输账号密码一直不认，后来查了才知道 GitHub 早就不用密码了，得生成 Personal Access Token 当密码用。生成 Token 那步还要再输一次账号密码验证，搞了会儿才弄明白。
+**战斗。** 新增 Monster 类，属性跟房间一起放在配置文件，格式是名字、生命值、伤害、奖励分。Room 加 monster 字段，还活着的怪物会显示在长描述里。Player 加了 health 和 maxHealth，初始 20。花园里放了一只 GuardDog，进去会提示 fight 或 run，怪物没解决前 go 和 back 都被拦住。玩家每次固定打 4 点，怪物没死才反击，打死就移除并加奖励分，玩家被打倒就回起点并回满血。FightCommand 和 RunCommand 同样注册进命令表。
+
+**Swing 图形界面。** 新增 SwingGui 作为第二个入口，命令行版 Main 不动。窗口分三块：大文本区显示输出，下面输入框提交命令，右侧是状态栏和方向按钮。方向按钮按当前房间出口自动开关，状态栏显示房间、生命值、分数、步数、怪物和物品。后来又补了槽位选择框和 Save、Load、Saves 按钮，Fight、Run 按钮，以及 Look、Back、Goal、Help 四个常用按钮。按钮没有另写逻辑，还是调 `Game.executeCommand()`。为了不重写一套命令逻辑，把 Parser 拆出 `parseLine(String)`，Game 加了 `executeCommand(String)`，GUI 把输入框文字交给它，剩下的走原来那张命令表。输出接到文本区是临时替换 `System.out`，关窗口时换回来。
+
+**图形地图。** 加了 MapPanel，用 Java2D 把地图画出来。最早是一张平面图，房间是圆角方块，后来改成 2.5D 等距视角：房间变成带侧墙的菱形地板，按配置坐标投影到屏幕上，再按 y 坐标从远到近画，侧墙就不会盖住前面的房间。出口是连线，当前房间黄色高亮并站一个蓝色小人，红点是怪物，蓝点是物品，L 是需要钥匙或书才能进的房间。房间坐标写在配置文件的 `.pos` 项里，调布局不用改 Java。
+
+### 6.3  运行结果与测试情况
+
+命令行版和图形界面都能从起点按 map、book、key 的顺序走到办公室通关，存档读档、战斗、连续 back、任务进度都在实际试玩里验证过。图形界面的地图会随当前房间高亮，怪物被打死后红点消失、物品拾取后蓝点消失，跟游戏状态对得上。
+
+测试方面，一开始写了四个类 11 个方法，后来边加功能边补，GameTest 加了移动、存档、连续 back 和槽位校验，战斗补了 MonsterTest，做界面时补了 ParserTest，现在一共 37 个方法全部通过。跑 `run-tests.bat` 会同时生成 coverage-report，行覆盖率约 44.4%，SwingGui 和 MapPanel 没进 JUnit，Game 里也还有不少交互分支没测到。
+
+### 6.4  代码提交情况
+
+全部改动都通过 Git 维护，日常在 `dev` 上提交，确认测试通过后再合到 `master` 并推送。历史里按功能分成若干次提交，从注释、命令模式重构，到各项功能扩充，再到图形界面和地图，最后一次是「地图升级为 2.5D 等距视图」。仓库里 `dev` 和 `master` 保持同步，都指向同一个提交，工作区干净。
+
+## 7  实施过程问题记录与分析
+
+**误删字段导致编译报错。** 改 Player 相关代码的时候把 Game 里的 `currentRoom` 字段误删了，但十几个地方还在用，编译直接报了 12 个"找不到符号"。看错误信息就知道是字段少了，补回去就好。教训是改字段声明前得先看清谁在引用它。
+
+**push 时登录不认。** 往 GitHub 推的时候弹出登录框，输账号密码一直不认，查了才知道 GitHub 早就不用密码了，要生成 Personal Access Token 当密码用，生成时还要再验一次账号密码，弄了一会儿才通。
+
+**网络连不上 GitHub。** 有几次推送报 `Failed to connect to github.com port 443`，DNS 解析正常但连接超时，是网络链路的问题，跟仓库和代码无关。等一会儿或重试之后就通了，本地代码一直安全，没有因此丢过提交。
+
+**提交信息起得太笼统。** 中途为更新一句状态文档单独提了一次，信息写了"同步主线推送后的状态"，看历史时不容易看出改了什么。后来把那条撤掉重新提交，再并把两条合成一条，让每次提交的信息都能对应上具体改动。
+
+## 8  任务总结
+
+做完整个流程，印象最深的不是加了哪些功能，而是重构那一步带来的好处。当时花时间把 if-else 改成命令模式，后面每加一个命令都顺，写个类注册一行就完事。要是当时没改，后面八个命令塞进 `processCommand()`，那段代码会很难看。这也算是切身体会到"改代码前先想结构"是什么意思。
+
+测试也确实有用。改 Player 超重逻辑、动存档历史的时候，跑一遍测试就知道有没有把之前的东西弄坏，比手动一遍遍进游戏试快得多，而且能覆盖到一些容易漏的分支。
+
+配置文件这一层也值得记一笔。把房间、物品、怪物、坐标都挪到 properties 以后，加内容不用再翻 Java 代码，地图布局改几个数字就行，结构比一开始清楚不少。
+
+中间卡的几个地方，除了误删字段和 GitHub 登录，还有推送时的网络波动，基本都是靠看报错信息一点点定位的。整体下来，从读一份别人的代码开始，到标注、重构、扩充、测试、做界面，再到用 Git 把版本理顺，这套流程算是完整走了一遍。
+
+## 9  参考文献
+
+- 《软件工程实践（一）》课程任务书与样例工程 README.md
+- Oracle. Java Platform, Standard Edition Documentation（JDK 19 API 文档）
+- JUnit 5 User Guide, JUnit Platform Console Standalone 1.10.0
+- JaCoCo Java Code Coverage Library Documentation
+- Oracle. The Java Tutorials: Creating a GUI With Swing、2D Graphics
+- GitHub Docs. Authenticating to GitHub with Personal Access Tokens
