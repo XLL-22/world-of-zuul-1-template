@@ -2,17 +2,25 @@
 
 ## 1  任务概述
 
+### 1.1  主要内容
+
 本次实践以课程提供的 world-of-zuul 样例工程为对象，完成代码标注、设计改进、功能扩充、单元测试与版本管理，并提交实践报告。样例工程是一个基于控制台的文本冒险游戏，初始版本仅含 6 个 Java 类，支持 go、quit、help 三条命令，玩家在若干房间之间移动。
 
-任务目的有四项：理解代码规范及其在协作中的作用，认识代码改动对软件质量的影响，掌握基于 Git 的个人版本维护方法，掌握 Markdown 文档的编写。围绕这四项，本次实践在保留原命令行入口 Main 的基础上，逐步扩充为一个功能较完整的单机游戏系统：包含 11 个房间组成的校园地图、物品与负重管理、三槽位存档读档、任务链与通关判定、怪物战斗与随机事件、配置驱动的世界构建，以及带 2.5D 图形地图的 Swing 图形界面。
+本次实践在保留原命令行入口 Main 的基础上，逐步扩充为一个功能较完整的单机游戏系统：包含 11 个房间组成的校园地图、物品与负重管理、三槽位存档读档、任务链与通关判定、怪物战斗与随机事件、配置驱动的世界构建，以及带 2.5D 图形地图的 Swing 图形界面。全部代码从 6 个类扩展到 39 个类，命令由 3 条增加到 19 条。
+
+### 1.2  任务目的
+
+任务目的有四项：理解代码规范及其在协作中的作用，认识代码改动对软件质量的影响，掌握基于 Git 的个人版本维护方法，掌握 Markdown 文档的编写。围绕这四项，实践按"标注—重构—扩充—测试—界面"的顺序推进，每一步都经过编译或测试验证后再提交。
 
 ## 2  任务分析
 
-### 2.1  样例工程结构
+### 2.1  样例工程结构分析
 
 初始工程位于 cn.edu.whut.sept.zuul 包下，由 Main、Game、Parser、CommandWords、Command、Room 六个类构成。Main 为入口，创建 Game 并调用 play；Game 负责建房间、连出口、读命令和分派执行；Parser 将输入行拆分为命令字与参数，经 CommandWords 校验后生成 Command；Room 用 HashMap 保存方向到相邻房间的映射。
 
-原始 Room 已经采用 HashMap 管理出口，而非四个独立的方向字段，增加新方向只需调用 setExit，这一设计予以保留。类之间的关系为：Main 依赖 Game，Game 依赖 Parser 与 Room，Parser 依赖 CommandWords 并构造 Command。
+原始 Room 已经采用 HashMap 管理出口，而非四个独立的方向字段，增加新方向只需调用 setExit，这一设计予以保留。类之间的关系为：Main 依赖 Game，Game 依赖 Parser 与 Room，Parser 依赖 CommandWords 并构造 Command。扩充后的系统结构如图 1 所示。
+
+![图1 系统结构与类关系图](figures/arch.png)
 
 ### 2.2  工作重点
 
@@ -38,9 +46,9 @@
 
 ## 3  开发计划
 
-### 3.1  阶段划分与工具
+### 3.1  各阶段计划与软件工程工具
 
-开发分为六个阶段，各阶段任务、所用工具与产出如下表所示。
+开发分为六个阶段，各阶段任务、所用工具与产出如表 1 所示。
 
 | 阶段 | 主要任务 | 主要工具 | 阶段产出 |
 |---|---|---|---|
@@ -63,7 +71,7 @@
 
 ### 4.2  命名规范
 
-包名全小写，类名采用大驼峰，方法名与字段名采用小驼峰，常量全大写加下划线。命令处理类统一以 Command 结尾，如 GoCommand、SaveCommand；事件类以 Event 结尾，如 CatEvent、TrapEvent；配置键采用"房间名.属性"形式，如 outside.items、office.required。存档文件按 gamestate加槽位号命名，扩展名为 .ser。
+包名全小写，类名采用大驼峰，方法名与字段名采用小驼峰，常量全大写加下划线。命令处理类统一以 Command 结尾，如 GoCommand、SaveCommand；事件类以 Event 结尾，如 CatEvent、TrapEvent；配置键采用"房间名.属性"形式，如 outside.items、office.required。存档文件按 gamestate 加槽位号命名，扩展名为 .ser。
 
 ### 4.3  分支管理规范
 
@@ -73,19 +81,15 @@
 
 提交信息采用"类型前缀加简短说明"的格式，功能改动使用 feat:，文档改动使用 docs:，说明部分写明具体改动对象，避免仅写"同步""更新"等笼统表述。合并或改写历史时使用 --force-with-lease，防止覆盖他人提交。
 
-### 4.5  文件与版本约定
-
-out、test-out、coverage-report 以及 gamestate*.ser、game.log 均列入忽略规则，不提交到仓库。仓库中保留源码、测试、配置文件、lib 依赖与文档。游戏世界数据独立于代码，集中在 gameconfig.properties 中维护。
-
 ## 5  测试计划
 
-### 5.1  测试工具与运行方式
-
-单元测试基于 JUnit 5，通过 lib 目录下的 standalone jar 直接运行，不依赖构建工具。JaCoCo 以 javaagent 方式随测试进程启动，生成 coverage-report 目录下的 HTML 报告。run-tests.bat 依次完成主源码编译、测试源码编译、带覆盖率采集的测试执行与报告生成任一步骤失败即中止。
-
-### 5.2  测试范围规划
+### 5.1  测试任务规划
 
 测试覆盖可脱离界面独立运行的模型与逻辑类：CommandWordsTest 校验合法与非法命令字，含 saves；ParserTest 校验 parseLine 对单词、两词及未知命令的处理；ItemTest 校验物品属性与描述；RoomTest 校验出口与物品增删、怪物显示；PlayerTest 校验拾取、负重上限、超重拦截与受伤恢复；MonsterTest 校验受击与存活状态；GameTest 校验移动、物品加分、进入条件、计步、存档槽位读写与非法槽位校验、连续 back 与读档恢复历史、saves 槽位状态判断。
+
+### 5.2  测试工具
+
+单元测试基于 JUnit 5，通过 lib 目录下的 standalone jar 直接运行，不依赖构建工具。JaCoCo 以 javaagent 方式随测试进程启动，生成 coverage-report 目录下的 HTML 报告。run-tests.bat 依次完成主源码编译、测试源码编译、带覆盖率采集的测试执行与报告生成，任一步骤失败即中止。
 
 ### 5.3  主要测试规范
 
@@ -93,11 +97,9 @@ out、test-out、coverage-report 以及 gamestate*.ser、game.log 均列入忽�
 
 ## 6  实施情况
 
-### 6.1  代码标注与命令模式重构
+### 6.1  功能设计方案及完成情况
 
-按 Game 类的 Javadoc 风格，为 Main、Room、Parser、Command、CommandWords 及后续新增类补齐类说明与方法注释，仅加注释未改逻辑，编译并运行 help、go east、quit 验证后提交。随后引入 GameCommand 接口，将原有 help、go、quit 及新增命令逐一实现为独立类，并在 Game.createCommands 中注册，命令字总数扩展至 19 个。重构前后在相同输入序列下输出一致，processCommand 不再随命令增加而改动。
-
-### 6.2  功能设计方案及完成情况
+代码标注与命令模式重构。按 Game 类的 Javadoc 风格，为 Main、Room、Parser、Command、CommandWords 及后续新增类补齐类说明与方法注释，仅加注释未改逻辑，编译并运行 help、go east、quit 验证后提交。随后引入 GameCommand 接口，将原有 help、go、quit 及新增命令逐一实现为独立类，并在 Game.createCommands 中注册，命令字总数扩展至 19 个。重构前后在相同输入序列下输出一致，processCommand 不再随命令增加而改动。
 
 物品与 look。新建 Item 类，含名字、描述、重量三个属性；Room 增设 HashMap 保存物品，提供 addItem、getItem、removeItem，getLongDescription 一并列出房间内物品。look 命令重新输出当前房间完整描述。
 
@@ -117,17 +119,19 @@ out、test-out、coverage-report 以及 gamestate*.ser、game.log 均列入忽�
 
 Swing 图形界面。SwingGui 作为独立入口，不改动 Main。窗口由文本输出区、命令输入框、方向按钮与右侧状态栏组成，状态栏显示房间、生命值、分数、步数、怪物与物品。按钮按当前房间出口启停，另设槽位选择框与 Save、Load、Saves 按钮，Fight、Run 按钮仅在存在存活怪物时启用，以及 Look、Back、Goal、Help 常用按钮。所有按钮统一调用 Game.executeCommand，界面将 System.out 临时重定向到文本区，关闭窗口时恢复原输出流。
 
-图形地图。MapPanel 读取配置中的 pos 坐标，用等距投影公式 sx = ORIGIN_X + (x - y) * SCALE_X、sy = ORIGIN_Y + (x + y) * SCALE_Y 计算屏幕位置，将房间画为带侧墙的菱形地板，按投影纵坐标从远到近排序绘制。出口以连线表示，当前房间黄色高亮并绘制玩家标记，红点表示怪物、蓝点表示物品、字母 L 表示需要特定物品才能进入；当前房间的标记依据实时状态刷新，怪物被击杀或物品被拾取后相应标记消失。
+图形地图。MapPanel 读取配置中的 pos 坐标，用等距投影公式 sx = ORIGIN_X + (x - y) * SCALE_X、sy = ORIGIN_Y + (x + y) * SCALE_Y 计算屏幕位置，将房间画为带侧墙的菱形地板，按投影纵坐标从远到近排序绘制。出口以连线表示，当前房间黄色高亮并绘制玩家标记，红点表示怪物、蓝点表示物品、字母 L 表示需要特定物品才能进入；当前房间的标记依据实时状态刷新，怪物被击杀或物品被拾取后相应标记消失。实际绘制效果如图 2 所示。
 
-### 6.3  运行结果
+![图2 2.5D 图形地图](figures/map-2.5d.png)
+
+### 6.2  运行结果
 
 命令行入口 java -cp out cn.edu.whut.sept.zuul.Main 与图形入口 SwingGui 均可正常运行。按 outside 取 map、library 取 book、basement 取 key、office 通关的顺序可完成完整流程，goal 显示 3/3 并给出通关提示。花园遭遇 GuardDog 时 fight 与 run 均可执行，击杀后获得 80 奖励分，逃跑则退回上一房间。save 1/2/3 与 load 1/2/3 分别读写三个槽位，saves 正确列出槽位状态，连续 back 可退回起点，读档后仍可继续回退。图形界面中方向按钮随出口变化，地图随当前房间高亮，怪物与物品标记与游戏状态保持一致。
 
-### 6.4  测试情况与修正结果
+### 6.3  测试情况与修正结果
 
 测试由最初 4 个类 11 个方法逐步扩充至 7 个类 37 个方法，全部通过。测试在多次改动中起到回归保护作用：调整 Player 超重判断与 GameState 历史字段后，运行全套测试即可确认既有行为未被破坏。开发期间曾因误删 Game.currentRoom 字段导致编译报出多处"找不到符号"，依据编译信息补回字段后恢复正常；该类问题在后续改动中通过先核对引用再修改声明避免。
 
-### 6.5  软件代码提交情况
+### 6.4  软件代码提交情况
 
 全部改动通过 Git 维护，按功能拆分为多次提交，从 Javadoc 标注、命令模式重构，到各项功能扩充、图形界面与 2.5D 地图，历史可逐条追溯。dev 与 master 保持同步，工作区干净，编译产物与存档文件未进入版本库。
 
@@ -155,11 +159,26 @@ Swing 图形界面。SwingGui 作为独立入口，不改动 Main。窗口由文
 
 ## 8  任务总结
 
-### 8.1  完成情况
+### 8.1  总体完成情况
 
 对照任务要求，本次实践完成了全部既定内容：六个原始类的 Javadoc 标注，processCommand 向命令模式的重构，物品与 look、Player 与 items/take/drop、连续 back 三项扩充，以及存档槽位、任务链、战斗、随机事件、配置驱动、Swing 图形界面和 2.5D 图形地图等自主扩充；编写 37 个单元测试方法，覆盖核心模型与逻辑，行覆盖率约 44.4%；全部改动通过 Git 维护，dev 与 master 同步。
 
-### 8.2  经验与收获
+### 8.2  实践内容总览
+
+为便于完整了解本实践最终交付的系统，下面按层次把全部内容列出。系统共 39 个 Java 类、19 条命令、11 个房间，加上配置文件、图形界面、地图与单元测试，构成如下整体。
+
+| 层次 | 包含的类或文件 | 承担的功能 |
+|---|---|---|
+| 入口层 | Main、SwingGui | 命令行入口与图形界面入口，图形入口将输出重定向到文本区 |
+| 控制层 | Game、Parser、CommandWords、Command、GameCommand | 世界初始化、命令解析与校验、命令表查表分派 |
+| 命令层 | Go、Look、Items、Take、Drop、Back、Save、Load、Saves、Goal、Eat、Fight、Run、Talk、Whereami、Dance、Sing、Help、Quit（各 Command 类） | 19 条命令各自的处理逻辑，均实现 GameCommand 接口 |
+| 模型层 | Room、Item、Player、Monster、NPC、Event、CatEvent、CoinEvent、TrapEvent | 房间、物品、玩家负重与生命值、怪物、对话角色与随机事件 |
+| 支撑层 | GameConfigLoader、GameState、MapPanel、gameconfig.properties | 配置读取、存档状态封装、2.5D 地图绘制、世界数据定义 |
+| 测试与文档 | 7 个测试类、README.md、REPORT.md、IDEA.md、NEXT_STEPS.md、run-tests.bat | 37 个单元测试、覆盖率报告、运行说明与实践记录 |
+
+从玩法上看，系统在起点 outside 放置 map，凭 map 进入 library 取得 book，凭 book 进入 basement 取得 key，凭 key 进入 office 即完成三件宝物的任务链；途中 pub 的酒保给出线索，花园的 GuardDog 需要 fight 或 run 处理，随机事件在移动时按概率触发。物品按重量计入玩家负重，超过上限不能拾取，magic cookie 可提高负重上限。存档分为三个槽位，读档后房间历史与通关进度一并恢复，支持连续 back 回退。图形界面把上述命令固化为按钮和方向键，并在上方用 2.5D 地图实时显示当前房间、出口、怪物、物品与进入限制。
+
+### 8.3  经验与收获
 
 命令模式重构带来的收益最为明显。前期将分派逻辑改为查表调用后，后续十余条命令的加入都只需新增命令类并注册一行，processCommand 与既有代码保持稳定，切实体现出面向扩展设计对维护成本的影响。
 
